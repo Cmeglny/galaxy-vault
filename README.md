@@ -20,7 +20,7 @@ Windows için. Notların kendi bilgisayarında, düz Markdown dosyaları olarak 
 |---|---|
 | [Notlar](#notlar) | Yazarsın, kendiliğinden kaydedilir. İçinde resim, ses, video ve 3D model açılır. |
 | [Harita](#harita) | Notların arasındaki bağları yıldız haritası olarak gösterir. Bağları program kendisi kurar. |
-| [İşaretler](#işaretler) | Modelde, resimde, videoda ya da seste bir yere tıklayıp "burası değişsin" dersin. |
+| [İşaretler](#isaretler) | Modelde, resimde, videoda ya da seste bir yere tıklayıp "burası değişsin" dersin. |
 | [Kararlar](#kararlar) | Neye neden karar verdiğini ve neleri reddettiğini saklar. |
 | [Hafıza](#hafıza) | Claude'un projelerin hakkında ne hatırladığını gösterir, yanlışsa düzeltirsin. |
 | [Geçmiş](#geçmiş) | Her değişikliği kimin yaptığını gösterir, tek tıkla geri alır. |
@@ -47,6 +47,8 @@ Her yıldız bir not, her çizgi bir bağ. **Notları senin bağlaman gerekmez.*
 2. İki not aynı konudan söz edince.
 
 Kendiliğinden kurulan bağlar noktalı çizgidir. Yanlış olanı notun sağındaki listeden kaldırırsın. İstersen `[[` yazıp kendin de bağlayabilirsin.
+
+<a id="isaretler"></a>
 
 ## İşaretler
 
