@@ -32,8 +32,14 @@ import izgara from 'lucide-static/icons/grid-3x3.svg';
 import uc from 'lucide-static/icons/ellipsis.svg';
 import birak from 'lucide-static/icons/send.svg';
 import donus from 'lucide-static/icons/corner-down-right.svg';
+import yukari from 'lucide-static/icons/chevron-up.svg';
+import asagi from 'lucide-static/icons/chevron-down.svg';
+import harf from 'lucide-static/icons/case-sensitive.svg';
+import kelime from 'lucide-static/icons/whole-word.svg';
+import kalip from 'lucide-static/icons/regex.svg';
+import degistir from 'lucide-static/icons/replace.svg';
 
-const SIMGELER = { notlar, isaret, karar, hafiza, gecmis, harita, ara, arti, klasorEkle, klasor, not, model, resim, ses, video, geri, ileri, ayarlar, ok, cop, kalem, kopya, tamam, carpi, geriAl, panel, oynat, durdur, don, uyari, izgara, uc, donus, birak };
+const SIMGELER = { notlar, isaret, karar, hafiza, gecmis, harita, ara, arti, klasorEkle, klasor, not, model, resim, ses, video, geri, ileri, ayarlar, ok, cop, kalem, kopya, tamam, carpi, geriAl, panel, oynat, durdur, don, uyari, izgara, uc, donus, birak, yukari, asagi, harf, kelime, kalip, degistir };
 
 export function simge(ad) {
   const k = document.createElement('span');

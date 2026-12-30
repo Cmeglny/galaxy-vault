@@ -209,6 +209,7 @@ async function calis() {
     if (e.ctrlKey && !e.altKey && (k === 'k' || k === 'p')) ara();
     else if (e.ctrlKey && e.shiftKey && k === 'n') birakGoster();
     else if (e.ctrlKey && k === 'n') agacim.yeniNot();
+    else if (e.ctrlKey && !e.altKey && !e.shiftKey && (k === 'f' || k === 'h') && aktif?.bul) aktif.bul(k === 'h');
     else if (e.ctrlKey && k === 's') aktif?.kaydet?.().then(() => bildir('Kaydedildi. Galaxy Vault zaten yazdıkça kaydeder.'), () => {});
     else if (e.ctrlKey && /^[1-5]$/.test(k)) git({ g: GEZINTI[k - 1][0] });
     else if (e.altKey && k === 'arrowleft') gez(-1);

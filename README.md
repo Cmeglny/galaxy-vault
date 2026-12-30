@@ -102,6 +102,12 @@ Claude Code bir notu okurken ya da yazarken o not listede mavi yanar, açıksa �
 
 `Ctrl+K` notlarda, kararlarda, hafızada ve komutlarda aynı anda arar. Türkçe harfleri dert etmez, "satur" yazınca Satürn'ü bulur.
 
+Açık notun içinde aramak için `Ctrl+F`, bulup değiştirmek için `Ctrl+H`:
+
+<img src="docs/bul.webp" width="900" alt="Not içinde arama çubuğu: roket kelimesi yedi yerde bulunmuş, sıradaki parlıyor, altta değiştirme satırı açık">
+
+Bulunan yerler notta parlar, çubuk kaçıncısında olduğunu gösterir, bulamayınca söyler. "istek" yazınca "İstek" de bulunur.
+
 ## Üç galaksi
 
 <img src="docs/galaksiler.webp" width="900" alt="Aynı haritanın Andromeda, Okyanus ve Alev renkleri">
@@ -159,7 +165,10 @@ Claude kullanmadan da normal bir not programı olarak çalışır.
 
 | Tuş | İş |
 |---|---|
-| `Ctrl+K` | Ara |
+| `Ctrl+K` | Her yerde ara |
+| `Ctrl+F`, `Ctrl+H` | Notun içinde bul, bul ve değiştir |
+| `Enter`, `Shift+Enter` | Bulunanlarda sonraki, önceki |
+| `Alt+Enter` | Bulunanların hepsini birden seç |
 | `Ctrl+N` | Yeni not |
 | `Ctrl+Shift+N` | Claude'a bırak |
 | `Ctrl+1` … `Ctrl+5` | İşaretler, Kararlar, Hafıza, Geçmiş, Harita |

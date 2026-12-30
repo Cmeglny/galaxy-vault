@@ -70,6 +70,8 @@ try {
     await git({ g: 'gecmis' }, 900); await s.locator('.degisiklik.dis').first().click(); await bekle(900); await cek('gecmis');
     await not('Gökyüzü/Meteor gecesi.md', 2400); arac('Read', { file_path: w.yol('Gökyüzü/Meteor gecesi.md') }); await s.locator('.canli-serit').waitFor(); await bekle(900); await cek('canli-not'); await bekle(7500);
     await not('Gökyüzü/Meteor gecesi.md', 300); await s.keyboard.press('Control+k'); await s.keyboard.type('satur'); await bekle(900); await cek('ara'); await s.keyboard.press('Escape');
+    w.koy('Roket/Fırlatma günü.md', 'Rüzgâr düşükse Roket hazır. Yanında [[Kamp listesi]], akşamında Meteor gecesi.\n\n## Roket için yapılacaklar\n\n- [x] roketin kanatlarını boya\n- [ ] Paraşütü katla, roketi tart\n\n> ROKET sabah erkenden yaylaya gidecek.\n\nGövdedeki #roket yazısı büyüsün.\n\n| Parça | Durum |\n|---|---|\n| Roket burnu | hazır |\n'); await bekle(600);
+    await not('Roket/Fırlatma günü.md', 1200); await s.keyboard.press('Control+h'); await s.locator('.bul-girdi').first().fill('roket'); await s.locator('.bul-girdi').nth(1).fill('füze'); await s.locator('.bul-girdi').first().press('Enter'); await s.locator('.bul-girdi').nth(1).focus(); await bekle(900); await cek('bul'); await s.keyboard.press('Escape');
     await git({ g: 'ayarlar' }, 1800); await cek('ayarlar');
   } else {
     await git({ g: 'harita' }, 3500); await cek(`harita-${galaksi}`);

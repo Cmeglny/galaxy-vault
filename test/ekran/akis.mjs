@@ -87,6 +87,22 @@ const GRUPLAR = {
     await adim('dosya dışarıdan silinirse yazdıkların durur ve geri getirilebilir', async () => {
       fs.rmSync(w.yol('w.md')); await p.s.locator('.bant', { hasText: 'silindi' }).waitFor(); await p.s.getByRole('button', { name: 'Geri getir' }).click(); await olana(() => fs.existsSync(w.yol('w.md')) && w.oku('w.md').includes('üç'), 'geri geldi');
     });
+    await adim('Ctrl+F okunur bir çubuk açar, Türkçe büyük harfi de bulur, sayar, gezer; bulamayınca söyler', async () => {
+      w.koy('bul.md', 'İstek bir.\n\n' + 'satır\n\n'.repeat(60) + 'ikinci istek\n\n**ISTEK** üç, isteksiz dört.\n'); await bekle(400); await ac2('bul.md'); await editor().click({ position: { x: 5, y: 8 } }); await p.s.keyboard.press('Control+Home');
+      await p.s.keyboard.press('Control+f'); await p.s.keyboard.type('istek'); const sayac = () => p.s.locator('.bul-sayac').innerText(), secili = () => p.s.evaluate(() => { const v = window.__kasa.aktif.editor.view, s = v.state.selection.main; return v.state.sliceDoc(s.from, s.to); });
+      assert.equal(await sayac(), '1 / 4'); assert.equal(await secili(), 'İstek');
+      const [yazi, zemin] = await p.s.evaluate(() => { const isik = (r) => { const [a, b, c] = r.match(/[\d.]+/g).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * a + 0.7152 * b + 0.0722 * c; }, g = document.querySelector('.bul-girdi'), z = getComputedStyle(g).backgroundColor; return [isik(getComputedStyle(g).color), /, 0\)$/.test(z) ? isik(getComputedStyle(document.documentElement).getPropertyValue('--kabarik').replace(/#(..)(..)(..)/, (_t, a, b, c) => `rgb(${[a, b, c].map((x) => parseInt(x, 16))})`)) : isik(z)]; });
+      assert.ok((yazi + 0.05) / (zemin + 0.05) > 7, `arama kutusunda yazı okunmuyor: ${yazi} ${zemin}`);
+      await p.s.keyboard.press('Enter'); await p.s.keyboard.press('Enter'); assert.equal(await sayac(), '3 / 4'); assert.equal(await secili(), 'ISTEK'); await olana(async () => { const b = await p.s.locator('.bul-secili').first().boundingBox(), k = await p.s.locator('.not-kaydir').boundingBox(); return b.y > k.y && b.y + b.height < k.y + k.height; }, 'bulunan yer ekranda'); await p.cek('bul');
+      await p.s.keyboard.press('Shift+Enter'); assert.equal(await sayac(), '2 / 4'); await p.s.getByRole('button', { name: 'Yalnızca tam kelimeyi bul' }).click(); assert.equal(await sayac(), '2 / 3'); await p.s.getByRole('button', { name: 'Yalnızca tam kelimeyi bul' }).click();
+      await p.s.locator('.bul-girdi').first().fill('isttek'); assert.equal(await sayac(), 'Bulunamadı'); await p.s.keyboard.press('Escape'); assert.equal(await p.s.locator('.bul').count(), 0); assert.ok(await p.s.evaluate(() => window.__kasa.aktif.editor.view.hasFocus)); assert.equal(await p.s.locator('.bul-eslesme').count(), 0);
+    });
+    await adim('Ctrl+H değiştirir, hepsini değiştirir, geri alır; dışarıdan değişince sayı yenilenir', async () => {
+      w.koy('degis.md', 'elma ve elma\n\n[[Aşçı|elma]] $5\n'); await bekle(400); await ac2('degis.md'); await editor().click(); await p.s.keyboard.press('Control+Home'); await p.s.keyboard.press('Control+h'); await p.s.locator('.bul-girdi').first().fill('elma'); await p.s.locator('.bul-girdi').nth(1).fill('$1 armut');
+      await p.s.keyboard.press('Enter'); await olana(() => w.oku('degis.md').startsWith('$1 armut ve elma'), 'ilk değişti'); assert.equal(await p.s.locator('.bul-sayac').innerText(), '1 / 2');
+      await p.s.getByRole('button', { name: 'Hepsini değiştir' }).click(); await olana(() => w.oku('degis.md') === '$1 armut ve $1 armut\n\n[[Aşçı|$1 armut]] $5\n', 'hepsi değişti'); await p.s.locator('.bildirim', { hasText: '2 yerde değiştirildi' }).getByRole('button', { name: 'Geri al' }).click(); await olana(() => w.oku('degis.md') === '$1 armut ve elma\n\n[[Aşçı|elma]] $5\n', 'geri alındı');
+      w.koy('degis.md', 'elma elma elma\n'); await olana(async () => /\/ 3$/.test(await p.s.locator('.bul-sayac').innerText()), 'sayı yenilendi'); await p.s.keyboard.press('Escape');
+    });
     await adim('yazdıktan hemen sonra kapatınca son harfler kaybolmaz', async () => {
       await ac2('Aşçı.md'); await editor().click(); await p.s.keyboard.press('Control+End'); await p.s.keyboard.type('SON'); await p.kapat(); assert.ok(w.oku('Aşçı.md').endsWith('SON'), w.oku('Aşçı.md'));
     });
@@ -208,6 +224,12 @@ const GRUPLAR = {
     await adim('başka klasör bağlanır, notları görünür, çıkarılınca dosyaları kalır', async () => {
       await p.app.evaluate(({ dialog }, y) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [y] }); }, bagli); await p.git({ g: 'ayarlar' }); await p.s.getByRole('button', { name: 'Klasör bağla' }).click(); await p.s.locator('.dal', { hasText: 'plan' }).waitFor(); await p.cek('ayarlar-bagli');
       await p.s.getByRole('button', { name: 'Çıkar' }).click(); await olana(async () => (await p.s.locator('.dal', { hasText: 'plan' }).count()) === 0, 'çıktı'); assert.ok(fs.existsSync(path.join(bagli, 'plan.md')));
+    });
+    await adim('sol liste kayınca gezegen logonun üstüne binmez', async () => {
+      const olc = () => p.s.evaluate(() => { const l = document.querySelector('.gezi'), g = window.__kasa.uzay.kucukler.get('isaretler'); return { r: g.r, pay: g.y - l.getBoundingClientRect().top }; });
+      const once = await olc(); assert.ok(once.r > 8, `gezegen görünmeli: ${once.r}`);
+      await p.s.evaluate(() => { const l = document.querySelector('.gezi'); l.style.maxHeight = '200px'; l.scrollTop = 60; window.__kasa.uzay.uyan(); }); await olana(async () => { const o = await olc(); return o.pay < 20 && o.r <= Math.max(0.02, o.pay + 0.5); }, 'kenarda küçüldü');
+      await p.s.evaluate(() => { const l = document.querySelector('.gezi'); l.style.maxHeight = ''; l.scrollTop = 0; window.__kasa.uzay.uyan(); }); await olana(async () => (await olc()).r > 8, 'geri büyüdü');
     });
     await adim('galaksi değişir, hareket kapanır, ikisi de hatırlanır; arkadayken çizim durur', async () => {
       await p.git({ g: 'ayarlar' }); await p.s.locator('.galaksiler button', { hasText: 'Okyanus' }).click(); await p.s.getByLabel('Hareketli gökyüzü').uncheck();

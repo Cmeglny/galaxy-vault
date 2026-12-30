@@ -5,12 +5,13 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { markdown, markdownKeymap, markdownLanguage } from '@codemirror/lang-markdown';
 import { HighlightStyle, syntaxHighlighting, syntaxTree } from '@codemirror/language';
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
-import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
+import { highlightSelectionMatches, selectNextOccurrence, selectSelectionMatches } from '@codemirror/search';
 import { tags } from '@lezer/highlight';
 import MarkdownIt from 'markdown-it';
 import { cozucu, dosyaAdi } from './durum.js';
 import { h, simge } from './yardim.js';
 import { gomuOlustur } from './gomu.js';
+import { bulAlani, bulKur } from './bul.js';
 import { ogedePatlat } from './hareket.js';
 import { onBilgiAyir, sadelestir } from '../ortak/metin.js';
 import { adGecisleri } from '../ortak/otobag.js';
@@ -373,30 +374,25 @@ function sar(isaret) {
   };
 }
 
-const TURKCE = {
-  Find: 'Bul', Replace: 'Yenisi', next: 'sonraki', previous: 'önceki', all: 'tümünü seç', 'match case': 'büyük/küçük harf', regexp: 'düzenli ifade', 'by word': 'tam kelime',
-  replace: 'değiştir', 'replace all': 'tümünü değiştir', close: 'kapat', 'current match': 'şu anki eşleşme', 'on line': 'satır', 'replaced match on line $': '$. satırda değiştirildi', 'replaced $ matches': '$ yer değiştirildi',
-  'Go to line': 'Satıra git', go: 'git',
-};
-
 /**
- * secenek: { metin, saltOkunur, kaynak(): yol, degisti(), baglantiAc(hedef, baslik), urlAc(url), etiketAc(ad), dosyaEkle(view, dosyalar, konum), yer }
+ * secenek: { metin, saltOkunur, kaynak(): yol, degisti(), baglantiAc(hedef, baslik), urlAc(url), etiketAc(ad), dosyaEkle(view, dosyalar, konum), yer, bulKabi }
  */
 export function editorKur(kap, secenek) {
-  const { kaynak } = secenek, okunur = new Compartment();
+  const { kaynak } = secenek, okunur = new Compartment(), bul = bulKur(secenek.bulKabi ?? kap);
   const view = new EditorView({
     parent: kap,
     state: EditorState.create({
       doc: secenek.metin,
       extensions: [
-        odakAlani, EditorView.focusChangeEffect.of((_s, o) => odakEtkisi.of(o)),
-        history(), drawSelection(), dropCursor(), EditorView.lineWrapping, EditorState.allowMultipleSelections.of(true), EditorState.phrases.of(TURKCE),
+        bul.eklenti, odakAlani, EditorView.focusChangeEffect.of((s, o) => odakEtkisi.of(o || s.field(bulAlani).acik)), // aranırken bulunan yerin ham hali açık kalır
+        history(), drawSelection(), dropCursor(), EditorView.lineWrapping, EditorState.allowMultipleSelections.of(true), EditorView.darkTheme.of(true),
         okunur.of([EditorState.readOnly.of(!!secenek.saltOkunur), EditorView.editable.of(!secenek.saltOkunur)]),
         markdown({ base: markdownLanguage, extensions: [KasaMarkdown], completeHTMLTags: false }), syntaxHighlighting(renkler),
         satirIci(kaynak, secenek.adlar), bloklar(kaynak), vurguAlani, yazarAlani,
         closeBrackets(), autocompletion({ override: [tamamla(kaynak)], icons: false }), highlightSelectionMatches({ minSelectionLength: 3 }),
         placeholder(secenek.yer ?? 'Yazmaya başla. Başka nota bağlanmak için [[ yaz.'),
-        keymap.of([{ key: 'Mod-b', run: sar('**') }, { key: 'Mod-i', run: sar('*') }, ...closeBracketsKeymap, ...completionKeymap, ...markdownKeymap, ...searchKeymap, ...historyKeymap, indentWithTab, ...defaultKeymap]),
+        keymap.of(bul.tuslar),
+        keymap.of([{ key: 'Mod-b', run: sar('**') }, { key: 'Mod-i', run: sar('*') }, ...closeBracketsKeymap, ...completionKeymap, ...markdownKeymap, { key: 'Mod-d', run: selectNextOccurrence, preventDefault: true }, { key: 'Mod-Shift-l', run: selectSelectionMatches }, ...historyKeymap, indentWithTab, ...defaultKeymap]),
         EditorView.contentAttributes.of({ 'aria-label': 'Not metni', spellcheck: 'false' }),
         EditorView.updateListener.of((g) => { if (g.docChanged && !g.transactions.some((i) => i.annotation(disaridan))) secenek.degisti(); }),
         EditorView.domEventHandlers({
@@ -430,6 +426,7 @@ export function editorKur(kap, secenek) {
   return {
     view,
     metin: () => view.state.doc.toString(),
+    bul: (degistir) => { bul.ac(view, degistir); view.dispatch({ effects: odakEtkisi.of(true) }); },
     yenile: () => view.dispatch({ effects: yenileEtkisi.of(null) }),
     yazarlar: (y) => view.dispatch({ effects: yazarKoy.of(yazarNoktalari(view.state.doc, y)) }),
     git(konum) {

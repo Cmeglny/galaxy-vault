@@ -180,7 +180,8 @@ export class Uzay {
       if (!g.ad) g.giy(ad, this.dokular[`gezegen-${ad}`], this.dokular['gezegen-ayarlar']);
       const r = g.oge.getBoundingClientRect(), d = g.oge.parentElement, secili = d.hasAttribute('aria-current'), uz = d.matches(':hover'), hr = (r.width / 2) * (secili ? 1.28 : uz ? 1.16 : 1) * (g.g?.halka ? 0.84 : 1);
       if (!g.r) { g.r = canli ? 0.1 : hr; } g.x = r.left + r.width / 2; g.y = r.top + r.height / 2; // kaydırınca geride kalmasın: yalnızca boyu yaylanır
-      g.hedef = { x: g.x, y: g.y, r: hr }; if (canli) { if (g.yay(dt, 170, 15)) oynuyor = true; } else g.r = hr;
+      const l = g.oge.closest('.gezi')?.getBoundingClientRect(), pay = l ? Math.max(0.01, Math.min(g.y - l.top, l.bottom - g.y) * (g.g?.halka ? 0.7 : 1)) : Infinity; // liste kayınca kenarda küçülür, logonun üstüne binmez
+      g.hedef = { x: g.x, y: g.y, r: Math.min(hr, pay) }; if (canli) { if (g.yay(dt, 170, 15)) oynuyor = true; } else g.r = hr; g.r = Math.min(g.r, pay);
       g.uy += ((secili ? 1 : 0) - g.uy) * (canli ? Math.min(1, dt * 6) : 1); g.isik = secili || uz ? 1.12 : 0.94; g.kon(t, H, 100, g.uy);
     }
     for (const g of this.buyuk) {

@@ -20,12 +20,12 @@ export function baglantiAc(hedef, baslik, kaynakYol) {
 export function notGorunumu(kap, { yol, konum, baslik, sade, odakAd }) {
   let editor = null, temelHash = null, kirli = false, calisan = null, cakisma = null, bitti = false, saltOkunur = null;
   const birak = [];
-  const bant = h('div.bant', { hidden: true, role: 'alert' });
+  const bant = h('div.bant', { hidden: true, role: 'alert' }), bulKabi = h('div.bul-kap');
   const alan = h('div.editor');
   const adAlani = sade ? h('h1.not-ad', String(cozucu.al(yol)?.veri?.name ?? adBul(yol))) : h('textarea.not-ad', { value: adBul(yol), rows: 1, 'aria-label': 'Notun adı', spellcheck: false });
   const yan = h('aside.not-yani');
   const govde = h('div.not', { class: sade ? 'sade' : '' },
-    h('div.not-orta', bant, h('div.not-kaydir', h('div.not-sayfa', { dataset: { yol } }, adAlani, alan))), yan);
+    h('div.not-orta', bant, bulKabi, h('div.not-kaydir', h('div.not-sayfa', { dataset: { yol } }, adAlani, alan))), yan);
   kap.append(govde);
 
   const bantGoster = (metin, ...dugmeler) => { bant.hidden = !metin; bant.replaceChildren(...(metin ? [simge('uyari'), h('span', metin), h('span.bosluk'), ...dugmeler] : [])); };
@@ -180,7 +180,7 @@ export function notGorunumu(kap, { yol, konum, baslik, sade, odakAd }) {
       temelHash = r.hash; saltOkunur = r.saltOkunur;
       if (saltOkunur) bantGoster(saltOkunur);
       editor = editorKur(alan, {
-        metin: r.metin, saltOkunur: !!saltOkunur, kaynak: () => yol, dosyaEkle,
+        metin: r.metin, saltOkunur: !!saltOkunur, kaynak: () => yol, dosyaEkle, bulKabi,
         degisti: () => { kirli = true; zamanla(); },
         baglantiAc: (hedef, bsl) => { if (!hedef) return basligaGit(bsl); baglantiAc(hedef, bsl, yol); },
         urlAc: (u) => cagir('disAc', /^[a-z]+:/i.test(u) ? u : `https://${u}`),
@@ -230,6 +230,7 @@ export function notGorunumu(kap, { yol, konum, baslik, sade, odakAd }) {
       }
     },
     cakismaVar: () => !!cakisma,
+    bul: (degistir) => editor?.bul(degistir),
     get editor() { return editor; },
   };
 }
