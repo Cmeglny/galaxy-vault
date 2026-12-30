@@ -5,12 +5,15 @@
   "description": "Not, işaret, karar ve hafıza defteri",
   "main": "dist/ana.cjs",
   "private": true,
+  "license": "MIT",
+  "repository": "github:Cmeglny/galaxy-vault",
   "type": "module",
   "scripts": {
     "derle": "node derle.mjs",
     "dev": "node derle.mjs && electron .",
     "test": "node --test test/birim/*.test.mjs",
-    "exe": "node paketle.mjs"
+    "exe": "node paketle.mjs",
+    "zip": "node zip.mjs"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.4",

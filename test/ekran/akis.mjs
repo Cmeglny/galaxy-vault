@@ -102,7 +102,7 @@ const GRUPLAR = {
     const isaretler = () => { try { return fs.readdirSync(w.yol('İşaretler')).filter((d) => d.endsWith('.md')); } catch { return []; } };
     const isaretKoy = async (ad, x, y, metin) => {
       const once = new Set(isaretler()), k = await p.s.locator('.sahne').boundingBox(); await p.s.mouse.click(k.x + k.width * x, k.y + k.height * y);
-      await p.s.locator('.isaret-yaz textarea').fill(metin); await p.s.keyboard.press('Enter'); let yeni; await olana(() => (yeni = isaretler().find((d) => !once.has(d))), `${ad} işareti`); return w.oku(`İşaretler/${yeni}`);
+      await p.s.locator('.isaret-yaz textarea').fill(metin); await p.s.keyboard.press('Enter'); let yeni; await olana(() => (yeni = isaretler().find((d) => !once.has(d))) && w.oku(`İşaretler/${yeni}`), `${ad} işareti`); return w.oku(`İşaretler/${yeni}`);
     };
     await adim('3D modele tıklayınca parça adı, nokta, kamera ve görüntü kaydedilir; iğne tıklanan yerde durur', async () => {
       await p.git({ g: 'dosya', yol: w.yol('m/roket.glb') }); await p.hazir();

@@ -1,0 +1,24 @@
+# "v3.1.0" gibi bir etiket gelince zip paketini bu depodaki koddan üretir ve indirme sayfasına koyar.
+name: Yayın
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run zip
+      - name: İndirme sayfasına koy
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" cikti/*.zip --verify-tag --title "Galaxy Vault ${GITHUB_REF_NAME#v}" --notes-file .github/yayin-notu.md

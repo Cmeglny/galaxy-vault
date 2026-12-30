@@ -8,11 +8,13 @@
 
 Windows için. Notların kendi bilgisayarında, düz Markdown dosyaları olarak durur.
 
+**[İndir](https://github.com/Cmeglny/galaxy-vault/releases/latest)** · [Neyin ne işe yaradığı](#neyin-ne-işe-yaradığı) · [Katkı](#katkı) · [MIT lisansı](LICENSE)
+
 <img src="docs/canli-harita.webp" width="900" alt="Not haritası: Claude notları okudukça yıldızlar mavi ışıldıyor, bir ışık nottan nota uçuyor">
 
 </div>
 
-> **In English:** Galaxy Vault is a local-first Markdown notes app for Windows, in the spirit of Obsidian. It links related notes by itself, lets you pin comments on 3D models, images, audio and video, and shows live which note Claude Code is reading or writing. The interface is in Turkish.
+> **In English:** Galaxy Vault is a local-first Markdown notes app for Windows, in the spirit of Obsidian. It links related notes by itself, lets you pin comments on 3D models, images, audio and video, and shows live which note Claude Code is reading or writing. The interface is in Turkish. MIT licensed, contributions welcome.
 
 ## Neyin ne işe yaradığı
 
@@ -110,7 +112,28 @@ Andromeda, Okyanus ve Alev arasında Ayarlar ekranından geçersin. Hareketli g�
 
 ## Kurulum
 
-Windows 10 ya da 11, [Git](https://git-scm.com/) ve [Node.js](https://nodejs.org/) 22.12 ya da daha yenisi gerekir.
+### Hazır program
+
+1. [İndirme sayfasından](https://github.com/Cmeglny/galaxy-vault/releases/latest) `GalaxyVault-…-windows.zip` dosyasını indir.
+2. Zip'e sağ tıkla, **Tümünü ayıkla** de ve klasörü istediğin yere koy.
+3. `Uygulama\GalaxyVault.exe` dosyasını aç.
+
+Windows 10 ya da 11 (64 bit) yeterli, başka bir şey kurmak gerekmez. Program imzalı olmadığı için Windows ilk açılışta "bilinmeyen yayımcı" uyarısı gösterebilir. Zip'i GitHub, bu depodaki koddan kendisi üretir ([nasıl](.github/workflows/yayin.yml)).
+
+Klasör şöyle durur:
+
+```
+GalaxyVault\
+  Uygulama\   program
+  Notlar\     notların, düz .md dosyaları
+  Veri\       ayarlar ve değişiklik geçmişi, ilk açılışta oluşur
+```
+
+Güncellerken programı kapat ve yalnızca `Uygulama` klasörünü yenisiyle değiştir. `Notlar` ve `Veri` yerinde kalsın.
+
+### Kaynaktan
+
+[Git](https://git-scm.com/) ve [Node.js](https://nodejs.org/) 22.12 ya da daha yenisi gerekir.
 
 ```powershell
 git clone https://github.com/Cmeglny/galaxy-vault.git GalaxyVault/program
@@ -119,17 +142,7 @@ npm install
 npm run exe
 ```
 
-Program `GalaxyVault\Uygulama\GalaxyVault.exe` olarak oluşur. Klasörler şöyle dizilir:
-
-```
-GalaxyVault\
-  Uygulama\   program
-  Notlar\     notların, düz .md dosyaları
-  Veri\       ayarlar ve değişiklik geçmişi
-  program\    bu depo
-```
-
-Güncellemek için programı kapat, `git pull` ve ardından `npm install` ile `npm run exe` çalıştır. `Notlar` ve `Veri` klasörlerine dokunulmaz.
+Program bir üst klasörde, `GalaxyVault\Uygulama\GalaxyVault.exe` olarak oluşur. Güncellemek için programı kapat, `git pull`, `npm install` ve `npm run exe` çalıştır.
 
 ### Claude'a tanıtmak
 
@@ -158,7 +171,17 @@ Claude kullanmadan da normal bir not programı olarak çalışır.
 
 Hesap yok, sunucu yok. Program internete bağlanmaz, notlardaki web adresleri kendi tarayıcında açılır. Bütün notlar, ayarlar ve geçmiş senin bilgisayarındaki klasörde durur. Bu depodaki görüntülerin hepsi uydurma notlarla çekildi.
 
-## Geliştirmek isteyenlere
+## Katkı
+
+Herkes geliştirebilir. Bir hata bulduysan ya da bir fikrin varsa [konu aç](https://github.com/Cmeglny/galaxy-vault/issues). Kod göndermek istersen:
+
+1. Depoyu kendi hesabına çatalla (**Fork**) ve değişikliğini orada yap.
+2. `npm test` ve dokunduğun yerin kullanım testini çalıştır.
+3. Ne değiştiğini ve nedenini anlatan bir **pull request** aç.
+
+İki şeye dikkat: kullanıcının not dosyalarına dokunan her değişikliğin testi olsun, arayüzdeki yazılar sade Türkçe kalsın.
+
+### Kodun düzeni
 
 Electron, CodeMirror 6, three.js ve d3-force ile yazıldı. Arayüz çatısı kullanılmadı.
 
@@ -174,4 +197,9 @@ npm run dev                          # derle ve aç
 npm test                             # birim testleri
 node test/ekran/akis.mjs yazma       # gerçek kullanım: yazma, medya, kayit, canli
 node test/ekran/tanitim.mjs 1        # bu sayfadaki görüntüleri yeniden çek: 1, 2, 3
+npm run zip                          # indirilen zip paketini hazırla
 ```
+
+## Lisans
+
+[MIT](LICENSE). Kodu ve çizimleri kullanabilir, değiştirebilir ve paylaşabilirsin. Lisans metnini yanında tutman yeterli.
