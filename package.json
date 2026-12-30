@@ -1,0 +1,41 @@
+{
+  "name": "galaxy-vault",
+  "productName": "Galaxy Vault",
+  "version": "3.1.0",
+  "description": "Not, işaret, karar ve hafıza defteri",
+  "main": "dist/ana.cjs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "derle": "node derle.mjs",
+    "dev": "node derle.mjs && electron .",
+    "test": "node --test test/birim/*.test.mjs",
+    "exe": "node paketle.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^6.0.1",
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource-variable/unbounded": "^6.0.2",
+    "@lezer/common": "^1.5.7",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/markdown": "^1.8.3",
+    "d3-force": "^3.0.1",
+    "diff": "^10.0.1",
+    "electron": "^45.8.3",
+    "esbuild": "^0.28.2",
+    "lucide-static": "^1.97.0",
+    "markdown-it": "^15.3.0",
+    "node-diff3": "^4.0.0",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0",
+    "yaml": "^2.9.1"
+  }
+}
