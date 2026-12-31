@@ -247,6 +247,16 @@ const GRUPLAR = {
       await p.s.getByLabel('Hareketli gökyüzü').check(); await bekle(2600); const saat = () => p.s.evaluate(() => [window.__kasa.uzay.t, document.hasFocus()]); const [a, odak] = await saat(); await bekle(600); const [b] = await saat(); if (!odak) assert.equal(a, b, 'pencere önde değilken hâlâ çiziyor');
     });
     await adim('harita çizilir ve hafızayı gösterir', async () => { await p.git({ g: 'harita' }); await p.s.getByLabel('Hafızayı da göster').check(); await bekle(500); await p.cek('harita-hafizali'); });
+    await adim('soldan silinen resim haritadan da kalkar: notun içindeki, işaretlenmiş ve klasör dışındaki; "Henüz yok" süzer', async () => {
+      const dis = path.join(w.kok, 'dis.png'); fs.copyFileSync('test/ornek/afis.png', dis); for (const a of ['gomulu', 'isaretli']) w.kopyala('test/ornek/afis.png', `${a}.png`); w.koy('Resimli.md', '![[gomulu.png]]\n\n[[Yazılacak not]]\n'); await bekle(400);
+      for (const y of [w.yol('isaretli.png'), dis]) await p.s.evaluate((x) => window.kasa.cagir('isaretEkle', { dosya: x, metin: 'küçük', yer: { tip: 'resim', x: 0.5, y: 0.5 } }), y);
+      await p.git({ g: 'harita' }); const dg = (ad) => p.s.locator('.gosterge button', { hasText: ad }), medya = async () => (await p.s.locator('.suz-liste li').allInnerTexts()).filter((x) => /^(gomulu|isaretli|dis)\.png$/.test(x)).sort().join();
+      await dg('Model, resim, ses').click(); await olana(async () => (await medya()) === 'dis.png,gomulu.png,isaretli.png', 'üçü de haritada');
+      for (const [a, kalan] of [['gomulu', 'dis.png,isaretli.png'], ['isaretli', 'dis.png']]) { await p.s.locator('.dal', { hasText: `${a}.png` }).last().focus(); await p.s.keyboard.press('Delete'); await p.s.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click(); await olana(async () => (await medya()) === kalan, `${a} haritadan kalktı`); }
+      await dg('Model, resim, ses').click().catch(() => {}); if (await dg('Hepsini göster').count()) await dg('Hepsini göster').click(); await dg('Henüz yok').click(); const y = await p.s.locator('.suz-liste li').allInnerTexts(); assert.ok(y.includes('Yazılacak not') && !y.some((x) => /\.png$/.test(x)), y.join()); await dg('Hepsini göster').click();
+      const sayi = async () => Number((await dg('Model, resim, ses').locator('.soluk').allInnerTexts())[0] ?? 0), once = await sayi(); assert.ok(once > 0, 'dışarıdaki dosya haritada');
+      fs.rmSync(dis); await bekle(5100); await p.git({ g: 'kararlar' }); await p.git({ g: 'harita' }); await dg('Not').first().waitFor(); await olana(async () => (await sayi()) === once - 1, 'dışarıdaki de kalktı');
+    });
     await adim('haritanın altındaki yazılar süzer: tür, senin yazdıkların, ikisi birden; dönünce kalır, hepsi geri gelir', async () => {
       w.koy('Süz A.md', 'dışarıdan geldi'); w.koy('Süz B.md', 'dışarıdan geldi'); await bekle(500); await ac2('Süz B.md'); await editor().click(); await p.s.keyboard.press('Control+End'); await p.s.keyboard.type(' ben de yazdım'); await olana(() => /ben de yazdım/.test(w.oku('Süz B.md')), 'yazıldı');
       await p.git({ g: 'harita' }); const dg = (ad) => p.s.locator('.gosterge button', { hasText: ad }), l = () => p.s.locator('.suz-liste li').allInnerTexts();

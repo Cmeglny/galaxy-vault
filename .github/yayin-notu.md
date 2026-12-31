@@ -1,3 +1,8 @@
+## 3.2.2
+
+- Düzeltme: silinen resim, ses, video ve modeller artık haritadan da kalkıyor.
+- Düzeltme: haritadaki "Henüz yok" düğmesi çalışıyor ve yalnızca henüz yazılmamış notları gösteriyor.
+
 ## 3.2.1
 
 - Düzeltme: işaretin altındaki Claude yanıtı artık ders dosyasına senin sözünmüş gibi karışmıyor.

@@ -213,6 +213,7 @@ export function notGorunumu(kap, { yol, konum, baslik, sade, odakAd }) {
   birak.push(dinle('yanPanel', () => yanGoster()));
   birak.push(dinle('canli', (o) => cizge?.kullan(kullanilan, o)));
   birak.push(dinle('oto', () => { yanTazele(); tazeleBicim(); }));
+  birak.push(dinle('diskte', () => yanTazele()));
   birak.push(dinle('yolDegisti', ({ eski, yeni }) => {
     const a = anahtar(eski), y = anahtar(yol);
     if (y !== a && !y.startsWith(a + '/')) return;

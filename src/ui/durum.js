@@ -50,6 +50,18 @@ export const ayniYol = (a, b) => !!a && !!b && anahtar(a) === anahtar(b);
 export const dosyaAdi = (yol) => yol.split(/[\\/]/).pop();
 export const klasoru = (yol) => yol.replace(/[\\/][^\\/]*$/, '');
 
+const diskte = new Map(); // anahtar(yol) -> { var, t }
+/**
+ * Listede olmayan bir dosya diskte duruyor mu? Cevap sonradan gelir, değişirse 'diskte' olayı yayılır.
+ * O ana kadar bağlı klasörlerin içindeki silinmiş, dışındaki duruyor sayılır.
+ */
+export function dosyaVar(yol) {
+  const a = anahtar(yol); if (cozucu.al(yol)) return true;
+  const icinde = durum.kokler.some((k) => a.startsWith(anahtar(k.yol) + '/')), k = diskte.get(a) ?? { var: !icinde, t: 0 }; diskte.set(a, k);
+  if (Date.now() - k.t > 5000) { k.t = Date.now(); cagir('medyaBilgi', yol).then((b) => { if (!!b !== k.var) { k.var = !!b; yay('diskte'); } }, () => {}); }
+  return k.var;
+}
+
 export const turu = (d) => sadelestir(String(d.veri?.tur ?? ''));
 export const durumu = (d) => sadelestir(String(d.veri?.durum ?? ''));
 

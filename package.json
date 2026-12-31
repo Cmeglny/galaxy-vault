@@ -1,7 +1,7 @@
 {
   "name": "galaxy-vault",
   "productName": "Galaxy Vault",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "Not, işaret, karar ve hafıza defteri",
   "main": "dist/ana.cjs",
   "private": true,
