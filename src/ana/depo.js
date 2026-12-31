@@ -210,11 +210,11 @@ export class Depo extends EventEmitter {
     const d = { yol, kok: kok.yol, kokTur: kok.tur, bag, ad: adBul(yol).normalize('NFC'), tur, boyut: st.size, degisti: st.mtimeMs };
     if (buyuk) d.buyuk = true;
     if (icerik) {
-      const { veri, govde } = onBilgiAyir(icerik.metin);
+      const { veri, govde } = onBilgiAyir(icerik.metin), soz = sadelestir(String(veri.tur ?? '')) === 'isaret' ? govde.split(/^## /m)[0] : govde; // işarette ilk başlıktan sonrası yanıtlardır, kullanıcının sözü değil
       Object.assign(d, {
         hash: icerik.hash, veri, etiketler: etiketleriBul(govde, veri), basliklar: basliklariBul(icerik.metin).map((b) => b.metin),
         baglantilar: baglantilariBul(icerik.metin).filter((b) => b.hedef).map((b) => ({ hedef: b.hedef, gomulu: b.gomulu })),
-        giris: koduOrt(govde).replace(/!?\[\[[^\]]*\]\]/g, ' ').replace(/^#{1,6} .*$/gm, ' ').replace(/[*_>#`]/g, '').replace(/\s+/g, ' ').trim().slice(0, veri.tur ? 700 : 180),
+        giris: koduOrt(soz).replace(/!?\[\[[^\]]*\]\]/g, ' ').replace(/^#{1,6} .*$/gm, ' ').replace(/[*_>#`]/g, '').replace(/\s+/g, ' ').trim().slice(0, veri.tur ? 700 : 180),
       });
       this.metinler.set(a, icerik);
     }

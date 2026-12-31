@@ -1,3 +1,7 @@
+## 3.2.1
+
+- Düzeltme: işaretin altındaki Claude yanıtı artık ders dosyasına senin sözünmüş gibi karışmıyor.
+
 ## 3.2.0
 
 - **Ders olsun:** işaret koyarken artık iki seçenek var. "Düzeltilsin" orayı düzelttirir. "Ders olsun" orayı bırakır, ama aynı hata hiçbir projede tekrarlanmaz: Claude dersleri her yeni sohbetin başında görür. Eski işaretler de tek tıkla ders olur.
