@@ -297,6 +297,9 @@ export class Depo extends EventEmitter {
         this.#gecmise({ yol: tam, metin, kim, not, birlestir: grupla });
       }
       const st = await fsp.stat(tam);
+      // Yazdıktan hemen sonra başkası da yazdıysa bu saat onundur: kendi yazımız sayılırsa değişikliği hiç görülmez. Saat bilinmiyor denir, dosya yeniden okunur.
+      const son = await fsp.readFile(tam).then((v) => ozetle(tamponuCoz(v).metin), () => hash);
+      if (son !== hash) { st.mtimeMs = 0; setTimeout(() => { fsp.stat(tam).then((yeni) => this.#dosyaIsle(kok, tam, yeni)).catch(() => {}); }, 30); }
       this.#koy({ yol: tam, st, kok, tur: 'not', icerik: { metin, hash, bom: disk?.bom, satirSonu: disk?.satirSonu ?? '\n', saltOkunur: null } });
       return { ...sonuc, hash, metin };
     });

@@ -62,6 +62,15 @@ test('dışarıdan yapılan değişiklik ayrı kişi olarak kaydedilir', async (
   assert.equal(d.cozucu.al(o.y('a.md')), undefined);
 });
 
+test('biz yazar yazmaz başkası da yazarsa değişikliği görülür', async (t) => {
+  const o = await ortam(t, { 'a.md': 'bir\n' }), d = await o.ac(), y = path.join(o.notlar, 'a.md'), stat = fs.promises.stat;
+  t.after(() => { fs.promises.stat = stat; }); let bir = true;
+  // Tam yazmayla saat okumanın arasında araya girer: yarışı şansa bırakmadan kurar.
+  fs.promises.stat = async (...x) => { if (bir && x[0] === y && fs.readFileSync(y, 'utf8') === 'ben\n') { bir = false; fs.writeFileSync(y, 'claude\n'); } return stat(...x); };
+  await d.yaz(y, 'ben\n'); assert.equal(bir, false, 'araya girildi');
+  await olana(() => d.metinler.get(y.replace(/\\/g, '/').toLowerCase())?.metin === 'claude\n'); assert.equal(d.gecmis.liste({ yol: y })[0].kim, 'dis');
+});
+
 test('program kapalıyken olan değişiklik ve silme açılışta bulunur', async (t) => {
   const o = await ortam(t, { 'a.md': 'a1', 'b.md': 'b1' });
   (await o.ac()).kapat();

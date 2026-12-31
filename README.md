@@ -120,13 +120,24 @@ Açık notun içinde aramak için `Ctrl+F`, bulup değiştirmek için `Ctrl+H`:
 
 Bulunan yerler notta parlar, çubuk kaçıncısında olduğunu gösterir, bulamayınca söyler. "istek" yazınca "İstek" de bulunur.
 
-## Üç galaksi
+## Dokuz tema
 
-<img src="docs/galaksiler.webp" width="900" alt="Aynı haritanın Andromeda, Okyanus ve Alev renkleri">
+<img src="docs/temalar.webp" width="900" alt="Altı yeni temanın haritaları: Kutup Işığı, Olay Ufku, Mercan Derinliği, Kiraz Çiçeği, Neon Ufuk ve Zümrüt Orman">
 
-Andromeda, Okyanus ve Alev arasında Ayarlar ekranından geçersin. Hareketli gökyüzü de oradan kapatılır. Pencere arkadayken çizim zaten durur.
+Andromeda, Okyanus ve Alev aynı galaksinin üç rengidir. Diğer altısı ayrı birer dünyadır: her birinin kendi gökyüzü, gezegenleri, haritadaki sarmalı, havası ve sol altta yüzen kendi astronotu var.
 
-<img src="docs/ayarlar.webp" width="900" alt="Ayarlar ekranı">
+| Tema | Havası |
+|---|---|
+| **Kutup Işığı** | Dalgalanan kutup ışıkları, süzülen kar taneleri |
+| **Olay Ufku** | Ortada kara delik, ona doğru çekilen altın kıvılcımlar |
+| **Mercan Derinliği** | Yükselen kabarcıklar, nabız gibi atan denizanaları |
+| **Kiraz Çiçeği** | Porselen gezegenler, dönerek düşen yapraklar |
+| **Neon Ufuk** | Akan lazer ızgara, ışık çizgileri, krom gezegenler |
+| **Zümrüt Orman** | Yanıp sönen ateşböcekleri, ağaçların arasından süzülen ışık |
+
+<img src="docs/ayarlar.webp" width="900" alt="Ayarlar ekranında dokuz tema kartı">
+
+Temayı Ayarlar ekranından seçersin. Hareketli gökyüzü de oradan kapatılır. Pencere arkadayken çizim zaten durur.
 
 ## Kurulum
 

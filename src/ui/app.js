@@ -15,6 +15,7 @@ import { acilis, hareketAyarla, isinKur, kayanYildizlar, sirayla, yoldas } from 
 import { GEZEGENLER, Uzay } from './uzay.js';
 import { canliKur } from './canliGosterge.js';
 import { bekleyenler, birakAc } from './birak.js';
+import { cizimi, TEMALAR, temaAdi } from './temalar.js';
 
 function ayarlarGorunumu(kap) {
   const ic = h('div.gorunum-ic.ayarlar');
@@ -24,7 +25,7 @@ function ayarlarGorunumu(kap) {
     const bagli = durum.kokler.filter((k) => k.tur === 'bagli');
     ic.replaceChildren(
       h('section', h('h2', 'Görünüm'),
-        h('div.galaksiler', { role: 'group', 'aria-label': 'Galaksi' }, [['andromeda', 'Andromeda'], ['okyanus', 'Okyanus'], ['alev', 'Alev']].map(([a, ad]) => h('button', { type: 'button', 'aria-pressed': String(durum.ayar.galaksi === a), onclick: async () => { galaksiSec(a); await ayarla({ galaksi: a }); ciz(); } }, h('img', { src: `cizim/nebula-${a}.webp`, alt: '' }), h('span', ad)))),
+        h('div.galaksiler', { role: 'group', 'aria-label': 'Tema' }, Object.entries(TEMALAR).map(([a, T]) => h('button', { type: 'button', dataset: { tema: a }, 'aria-pressed': String(temaAdi(durum.ayar.galaksi) === a), onclick: async (e) => { for (const d of e.currentTarget.parentElement.children) d.setAttribute('aria-pressed', String(d === e.currentTarget)); galaksiSec(a, true); await ayarla({ galaksi: a }); } }, h('img', { src: `cizim/onizleme/${a}.webp`, alt: '', loading: 'lazy' }), h('span', h('strong', T.ad), h('span.soluk', T.soz))))),
         h('label.ayar', h('span', 'Hareketli gökyüzü'), h('input', { type: 'checkbox', checked: durum.ayar.hareket, onchange: (e) => { hareketSec(e.target.checked); ayarla({ hareket: e.target.checked }); } }), h('span.soluk', 'Kapatınca gezegenler ve yıldızlar durur, bilgisayar daha az yorulur.')),
         h('label.ayar', h('span', 'Not yazısının boyu'), h('input', { type: 'range', min: 13, max: 22, step: 1, value: durum.ayar.yaziBoyu, oninput: (e) => { yaziBoyu(e.target.value); e.target.nextSibling.textContent = `${e.target.value} px`; }, onchange: (e) => ayarla({ yaziBoyu: Number(e.target.value) }) }), h('output', `${durum.ayar.yaziBoyu} px`))),
       h('section', h('h2', 'Bağlar'), h('label.ayar', h('span', 'Notları kendiliğinden bağla'), h('input', { type: 'checkbox', checked: durum.ayar.oto, onchange: async (e) => { await ayarla({ oto: e.target.checked }); otoTazele(0); } }), h('span.soluk', 'Bir notta başka bir notun adı geçince ya da iki not aynı konudan söz edince bağ kurulur. Yazdıklarına dokunulmaz.'))),
@@ -57,8 +58,11 @@ const rota = () => yigin[yerim] ?? { g: '' };
 let sonlar = [];
 try { sonlar = JSON.parse(localStorage.getItem('sonlar')) ?? []; } catch { /* bozuk kayıt: boş başla */ }
 
-let uzay = null;
-const galaksiSec = (a) => { document.documentElement.dataset.galaksi = a; uzay?.palet(a); };
+let uzay = null, arkadas = null;
+function galaksiSec(a, atla) {
+  a = temaAdi(a); document.documentElement.dataset.galaksi = a; document.querySelector('.amblem')?.setAttribute('src', `cizim/${cizimi(a, 'amblem')}.webp`);
+  uzay?.palet(a).catch(hataBildir); if (atla) uzay?.atla(0.8); arkadas?.giyin();
+}
 const hareketSec = (a) => { hareketAyarla(a); uzay?.hareket(a); };
 
 /** Her klasörün kendi gezegeni vardır: aynı klasördeki notlarda hep aynı gezegen doğar. */
@@ -160,15 +164,15 @@ const ara = (ilk) => paletAc({ komutlar: KOMUTLAR, sonlar: () => sonlar, ilk });
 
 async function calis() {
   await basla();
-  document.documentElement.dataset.galaksi = durum.ayar.galaksi;
-  const gok = h('div.gok', { 'aria-hidden': 'true' }), dost = yoldas(() => birakAc({ dost }));
+  document.documentElement.dataset.galaksi = temaAdi(durum.ayar.galaksi);
+  const gok = h('div.gok', { 'aria-hidden': 'true' }), dost = arkadas = yoldas(() => birakAc({ dost }));
   const bekleyen = h('span.sayi', { hidden: true }), bekleyenSay = () => { const n = bekleyenler().length; bekleyen.hidden = !n; bekleyen.textContent = n; bekleyen.title = `${n} not Claude'u bekliyor`; };
   birakGoster = (s) => birakAc({ dost, ...s });
   document.body.prepend(gok);
   hareketAyarla(durum.ayar.hareket);
   yaziBoyu(durum.ayar.yaziBoyu);
   document.getElementById('uygulama').append(
-    h('div.sol', h('div.marka', h('img.amblem', { src: 'cizim/galaksi-kucuk.webp', alt: '' }), h('span', 'Galaxy', h('br'), 'Vault'), dugme('', () => agacim.yeniNot(), { ikon: 'arti', sinif: 'simgeli', baslik: 'Yeni not (Ctrl+N)' })), gezi, h('div.sol-alt', h('button.ayar-dugme.birak-dugme', { type: 'button', title: 'Ctrl+Shift+N', onclick: () => birakAc({ dost }) }, simge('birak'), 'Claude\'a bırak', bekleyen), h('button.ayar-dugme', { type: 'button', onclick: () => git({ g: 'ayarlar' }) }, h('i.gz.ufak', { dataset: { gezegen: 'ayarlar' } }), 'Ayarlar'), dost)),
+    h('div.sol', h('div.marka', h('img.amblem', { src: `cizim/${cizimi(temaAdi(durum.ayar.galaksi), 'amblem')}.webp`, alt: '' }), h('span', 'Galaxy', h('br'), 'Vault'), dugme('', () => agacim.yeniNot(), { ikon: 'arti', sinif: 'simgeli', baslik: 'Yeni not (Ctrl+N)' })), gezi, h('div.sol-alt', h('button.ayar-dugme.birak-dugme', { type: 'button', title: 'Ctrl+Shift+N', onclick: () => birakAc({ dost }) }, simge('birak'), 'Claude\'a bırak', bekleyen), h('button.ayar-dugme', { type: 'button', onclick: () => git({ g: 'ayarlar' }) }, h('i.gz.ufak', { dataset: { gezegen: 'ayarlar' } }), 'Ayarlar'), dost)),
     h('header.ust', geriD, ileriD, h('span.bosluk'), yanD), govde);
   gezi.append(h('button.ara', { type: 'button', onclick: () => ara() }, simge('ara'), h('span', 'Ara'), h('kbd', 'Ctrl K')), gezinti, agacKap);
   isin = isinKur(gezi);

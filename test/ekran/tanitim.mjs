@@ -1,5 +1,5 @@
 // README görüntülerini uydurma notlarla çeker; gerçek notlara ve hafızaya bakmaz.
-// Kullanım: node test/ekran/tanitim.mjs 1|2|3 [andromeda|okyanus|alev]   → test/cikti/tanitim-*.png, 3: canlı harita kareleri
+// Kullanım: node test/ekran/tanitim.mjs 1|2|3 [tema]   → test/cikti/tanitim-*.png, 3: canlı harita kareleri
 import fs from 'node:fs';
 import path from 'node:path';
 import { ac, bekle, CIKTI, dunya } from './ortam.mjs';
@@ -39,7 +39,7 @@ const oturum = hafiza('Gözlem sitesi', [
 hafiza('Roket hesabı', [['birimler', 'feedback', 'Bütün uzunluklar santimetre, ağırlıklar gram', 'Karıştırılınca paraşüt küçük geldi.'], ['motor-tablosu', 'reference', 'Motor itki tablosu ve kaynağı', 'C6-5 motoru.']]);
 
 const p = await ac(w), s = p.s;
-if (galaksi !== 'andromeda') await s.evaluate((g) => { document.documentElement.dataset.galaksi = g; window.__kasa.uzay.palet(g); }, galaksi);
+if (galaksi !== 'andromeda') { await p.git({ g: 'ayarlar' }); await s.locator(`.galaksiler [data-tema="${galaksi}"]`).click(); await s.waitForFunction((g) => window.__kasa.uzay.tema === g, galaksi); }
 const cek = (ad) => p.cek(`tanitim-${ad}`), git = async (r, ms = 900) => { await p.git(r); await bekle(ms); };
 const arac = (name, input) => fs.appendFileSync(oturum, JSON.stringify({ type: 'assistant', timestamp: new Date().toISOString(), cwd: 'C:\\Projeler\\Gözlem sitesi', message: { content: [{ type: 'tool_use', name, input }] } }) + '\n');
 const not = async (ad, ms = 900) => { await p.git({ g: 'not', yol: w.yol(ad) }); await p.hazir(); await bekle(ms); };

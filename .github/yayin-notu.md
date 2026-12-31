@@ -1,19 +1,17 @@
-## 3.2.2
+## 3.3.0
 
-- Düzeltme: silinen resim, ses, video ve modeller artık haritadan da kalkıyor.
-- Düzeltme: haritadaki "Henüz yok" düğmesi çalışıyor ve yalnızca henüz yazılmamış notları gösteriyor.
+**Altı yeni tema.** Her biri ayrı bir dünya: kendi gökyüzü, gezegenleri, haritadaki sarmalı, havası ve kendi astronotu var.
 
-## 3.2.1
+- **Kutup Işığı:** dalgalanan ışık perdeleri, süzülen kar
+- **Olay Ufku:** ortada kara delik, ona çekilen altın kıvılcımlar
+- **Mercan Derinliği:** kabarcıklar, nabız gibi atan denizanaları
+- **Kiraz Çiçeği:** porselen gezegenler, dönerek düşen yapraklar
+- **Neon Ufuk:** akan lazer ızgara, krom gezegenler
+- **Zümrüt Orman:** ateşböcekleri, ağaçların arasından süzülen ışık
 
-- Düzeltme: işaretin altındaki Claude yanıtı artık ders dosyasına senin sözünmüş gibi karışmıyor.
+Temayı Ayarlar ekranındaki kartlardan seçersin.
 
-## 3.2.0
-
-- **Ders olsun:** işaret koyarken artık iki seçenek var. "Düzeltilsin" orayı düzelttirir. "Ders olsun" orayı bırakır, ama aynı hata hiçbir projede tekrarlanmaz: Claude dersleri her yeni sohbetin başında görür. Eski işaretler de tek tıkla ders olur.
-- **Haritayı süz:** haritanın altındaki yazılar tıklanıyor. Yalnızca kararları, senin yazdıklarını ya da Claude'un yazdıklarını görebilirsin, birkaçını birden de seçebilirsin.
-- Süzülen notlar sağda liste olarak çıkıyor, tıklayınca açılıyor.
-
-Derslerin her projede çalışması için bir kez [Claude'a tanıtmak](https://github.com/Cmeglny/galaxy-vault#claudea-tanıtmak) gerekiyor.
+- Düzeltme: Claude bir notu, program onu tam kaydederken değiştirirse ekran bazen eski hâlinde kalıyordu.
 
 ## Kurulum
 

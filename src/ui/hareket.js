@@ -1,5 +1,6 @@
 // Arayüzdeki uzay olayları: kuyruklu yıldız, yıldız patlaması, kara delik, süzülen astronot.
 import { h } from './yardim.js';
+import { cizimi, simdiki, TEMALAR } from './temalar.js';
 
 export const A = 'cubic-bezier(.2,.75,.25,1)', B = 'cubic-bezier(.4,0,.2,1)', YAY = 'cubic-bezier(.34,1.56,.64,1)';
 const sakin = matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,12 +18,10 @@ addEventListener('pointerdown', (e) => {
 /** Klavyeyle açılan şeyler için (arama listesi gibi). */
 export function kaynakYap(oge) { const r = oge?.getBoundingClientRect(); if (r) kaynak = { x: r.left + 24, y: r.top + r.height / 2, t: performance.now() }; }
 
-const RENKLER = ['#fff', '#ffd166', '#ff7ec8', '#6fe6ff', '#ffb36b'];
-
 /** Küçük bir süpernova. */
 export function patlat(x, y, n = 14, guc = 46) {
   if (hareketsiz()) return;
-  const k = h('div.patlama', { style: { left: x + 'px', top: y + 'px' } });
+  const RENKLER = TEMALAR[simdiki()].renk, k = h('div.patlama', { style: { left: x + 'px', top: y + 'px' } });
   document.body.append(k);
   const halka = h('i.dalga-halka'); k.append(halka);
   halka.animate([{ transform: 'scale(.2)', opacity: 0.9 }, { transform: `scale(${guc / 14})`, opacity: 0 }], { duration: 520, easing: A, fill: 'forwards' });
@@ -105,7 +104,9 @@ export const astronot = (poz, sinif = '') => h('img.astronot', { src: `cizim/ast
 
 /** Kenarda süzülen astronot: tıklayınca takla atar. */
 export function yoldas(tikla) {
-  const i = astronot('yuzen'), k = h('button.yoldas', { type: 'button', title: 'Claude\'a not bırak', 'aria-label': 'Claude\'a not bırak', onclick: () => { tikla?.(); if (hareketsiz()) return; i.animate([{ rotate: '0deg', scale: 1 }, { rotate: '-200deg', scale: 1.18 }, { rotate: '-360deg', scale: 1 }], { duration: 1100, easing: B }); ogedePatlat(k, 10, 50); } }, i);
+  const i = h('img.astronot', { src: `cizim/${cizimi(simdiki(), 'yoldas')}.webp`, alt: '', draggable: false }), k = h('button.yoldas', { type: 'button', title: 'Claude\'a not bırak', 'aria-label': 'Claude\'a not bırak', onclick: () => { tikla?.(); if (hareketsiz()) return; i.animate([{ rotate: '0deg', scale: 1 }, { rotate: '-200deg', scale: 1.18 }, { rotate: '-360deg', scale: 1 }], { duration: 1100, easing: B }); ogedePatlat(k, 10, 50); } }, i);
+  /** Tema değişince arkadaş da kılık değiştirir: dönerek gider, yeni hâliyle gelir. */
+  k.giyin = () => { const yeni = `cizim/${cizimi(simdiki(), 'yoldas')}.webp`; if (i.getAttribute('src') === yeni) return; const on = new Image(); on.src = yeni; on.decode().catch(() => {}).then(() => { if (yeni !== `cizim/${cizimi(simdiki(), 'yoldas')}.webp`) return; if (hareketsiz()) { i.src = yeni; return; } i.animate([{ rotate: '0deg', scale: 1 }, { rotate: '-180deg', scale: 0 }], { duration: 260, easing: 'ease-in' }).onfinish = () => { i.src = yeni; ogedePatlat(k, 12, 46); i.animate([{ rotate: '180deg', scale: 0 }, { rotate: '0deg', scale: 1 }], { duration: 520, easing: YAY }); }; }); };
   k.sevin = () => { if (!hareketsiz()) i.animate([{ translate: '0 0' }, { translate: '4px -12px' }, { translate: '0 0' }], { duration: 700, easing: A }); };
   return k;
 }
