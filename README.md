@@ -164,17 +164,32 @@ Program bir üst klasörde, `GalaxyVault\Uygulama\GalaxyVault.exe` olarak oluşu
 
 ### Claude'a tanıtmak
 
-Program ilk açılışta `Notlar\CLAUDE.md` dosyasını yazar. İçinde Claude'un notları nasıl okuyup yazacağı anlatılır. Claude Code'un bu klasörü ve derslerini her projede bilmesi için `~\.claude\CLAUDE.md` dosyana kendi yolunla şunu ekle:
+Bunun için [Claude Code](https://code.claude.com/docs) gerekir, claude.ai'deki normal sohbet bilgisayarındaki dosyalara ulaşamaz. Bir kez yapman yeterli.
 
-```markdown
-Notlarım `D:\GalaxyVault\Notlar` klasöründe, Galaxy Vault programında. Yazmadan önce oradaki CLAUDE.md dosyasını oku.
-"Notlara bak" dersem `Gelen` klasöründeki bekleyen ham notları düzenli notlara çevir.
-Aşağıdaki dersler her projede geçerli, işe başlamadan önce onlara bak.
+1. Galaxy Vault'u bir kez açıp kapat. Gereken `Notlar\CLAUDE.md` ve `Veri\dersler.md` dosyaları ilk açılışta oluşur.
+2. Aşağıdaki metni kopyala, ilk satıra kendi klasörünü yaz ve Claude Code'a gönder:
 
-@D:/GalaxyVault/Veri/dersler.md
+```text
+Galaxy Vault adlı not programını kurdum. Klasörü: BURAYA KLASÖRÜN YOLU (örnek: D:\GalaxyVault)
+İçinde Uygulama, Notlar ve Veri klasörleri var. Yol yanlışsa bu üçünün yan yana durduğu klasörü bul.
+
+Bunu her projede ve her yeni sohbette kullanmanı istiyorum:
+
+1. Notlar\CLAUDE.md dosyasını oku, kuralları orada. Veri\dersler.md dosyasının var olduğunu da kontrol et.
+2. Genel ayar dosyama (kullanıcı klasörümdeki .claude\CLAUDE.md) "Galaxy Vault" başlıklı kısa bir bölüm ekle. Dosya yoksa oluştur, varsa içindeki başka hiçbir satıra dokunma. Bölümde şunlar yazsın:
+   - Notlarımın yeri. Yazmadan önce Notlar\CLAUDE.md okunacak.
+   - Bir işe başlarken o projenin notlarına, Notlar\İşaretler içindeki "durum: açık" işaretlere ve Notlar\Kararlar içindeki kararlara bakılacak. "durum: ret" olan fikir tekrar önerilmeyecek.
+   - "Notlara bak" dersem Notlar\Gelen içinde bekleyen ham notlar düzenli notlara çevrilecek.
+   - İş bitince ilgili not kendiliğinden güncellenecek. Sohbette attığım ekran görüntüleri de nota geçirilecek. Şifre ve özel bilgi asla yazılmayacak.
+   - "Bunu ders yap" dersem o işaret "durum: ders" yapılacak ve genel bir "kural:" satırı eklenecek.
+3. Bölümün en altına, tek başına bir satır olarak dersler dosyamı @ ile ekle. Örnek: @D:/GalaxyVault/Veri/dersler.md
+   Yolu / ile yaz, tırnak ya da kod işareti içine alma, yolda boşluk varsa boşluğun önüne \ koy.
+4. Sonunda ne eklediğini bana kısaca göster.
 ```
 
-Son satırda yolu `/` ile yaz ve tırnak içine alma. Claude Code `@` ile başlayan dosyayı her sohbetin başında kendisi okur.
+İstemediğin maddeyi göndermeden sil. Çalıştığını anlamak için **yeni** bir sohbet açıp "Notlarım nerede ve Galaxy Vault derslerim neler?" diye sor.
+
+`@` ile başlayan satır önemli: Claude Code o dosyayı her sohbetin başında kendisi okur, derslerin her projede geçerli olmasını bu sağlar. Hafıza ekranı ve [canlı ışıklar](#claudeun-kullandığı-not-ışıldar) için ayar gerekmez.
 
 Claude kullanmadan da normal bir not programı olarak çalışır.
 
