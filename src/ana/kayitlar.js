@@ -15,8 +15,9 @@ export class Kayitlar {
 
   // ---- işaretler ----
 
-  async isaretEkle({ dosya, yer, metin, goruntu }) {
-    if (!metin?.trim()) throw new Error('İşarete ne istediğini yaz.');
+  /** ders: burası düzeltilmesin, ama hiçbir projede tekrarlanmasın (bkz. dersler.js). */
+  async isaretEkle({ dosya, yer, metin, goruntu, ders }) {
+    if (!metin?.trim()) throw new Error(ders ? 'Neyin tekrarlanmayacağını yaz.' : 'İşarete ne istediğini yaz.');
     const { gun, saat } = yerelTarih();
     const dizin = path.join(this.notlar, ISARET_KLASORU);
     await fsp.mkdir(path.join(dizin, 'görüntüler'), { recursive: true });
@@ -31,7 +32,7 @@ export class Kayitlar {
       }
     }
     return this.depo.olustur(dizin, ad, onBilgiYaz({
-      tur: 'işaret', durum: 'açık', dosya: dosya.replace(/\\/g, '/'), yer, goruntu: goruntuYolu, tarih: `${gun} ${saat}`,
+      tur: 'işaret', durum: ders ? 'ders' : 'açık', dosya: dosya.replace(/\\/g, '/'), yer, goruntu: goruntuYolu, tarih: `${gun} ${saat}`,
     }, govde));
   }
 

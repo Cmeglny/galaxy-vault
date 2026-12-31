@@ -212,24 +212,29 @@ export async function dosyaGorunumu(kap, { yol, isaret }) {
   kap.append(bas, h('div.izleyici', orta, yan));
   if (!bilgi) { orta.replaceChildren(h('p.bekle', 'Bu dosya artık yerinde değil. Taşındıysa yeni yerinden aç.')); return {}; }
 
-  let g = null, bekleyen = null, seciliYol = isaret ?? null, bitti = false;
-  const secildi = (yer) => { bekleyen = yer; seciliYol = null; tazele(); yan.querySelector('textarea')?.focus(); };
+  let g = null, bekleyen = null, seciliYol = isaret ?? null, bitti = false, dersMi = false;
+  const secildi = (yer) => { if (!bekleyen) dersMi = false; bekleyen = yer; seciliYol = null; tazele(); yan.querySelector('textarea')?.focus(); };
   const kaydet = guvenli(async (metin, d) => {
     d.disabled = true;
     try {
       const goruntu = g.yakala(bekleyen);
-      const y = await cagir('isaretEkle', { dosya: yol, yer: bekleyen, metin, goruntu });
+      const y = await cagir('isaretEkle', { dosya: yol, yer: bekleyen, metin, goruntu, ders: dersMi });
+      if (dersMi) bildir('Ders kaydedildi. Claude bunu her projede, işe başlamadan önce görecek.');
       bekleyen = null; seciliYol = y.yol; cozucu.koy(y); tazele(); yay('isaret');
     } finally { d.disabled = false; }
   });
   const git = (i) => { seciliYol = i.yol; bekleyen = null; tazele(); if (i.yer) g?.git(i.yer); };
 
   function yazici() {
-    const d = h('button.dugme.ana', { type: 'submit' }, 'İşareti kaydet');
-    const a = h('textarea', { rows: 4, placeholder: 'Örnek: Burası fazla parlak, daha mat olsun', 'aria-label': 'Ne istiyorsun?', onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); a.form.requestSubmit(); } if (e.key === 'Escape') { bekleyen = null; tazele(); } } });
+    const d = h('button.dugme.ana', { type: 'submit' });
+    const a = h('textarea', { rows: 4, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); a.form.requestSubmit(); } if (e.key === 'Escape') { bekleyen = null; tazele(); } } });
     const yer = bekleyen.saniye !== undefined ? sure(bekleyen.saniye) : bekleyen.parca;
+    const soru = h('span'), secenek = (ders, ikon, ad, aciklama) => h('label.isaret-tur', h('input', { type: 'radio', name: 'isaret-tur', checked: dersMi === ders, onchange: () => { dersMi = ders; yazilar(); a.focus(); } }), simge(ikon), h('span', h('strong', ad), h('span.soluk', aciklama)));
+    const yazilar = () => { soru.textContent = dersMi ? 'Neyi bir daha yapmasın?' : 'Burada ne değişsin?'; d.textContent = dersMi ? 'Dersi kaydet' : 'İşareti kaydet'; a.placeholder = dersMi ? 'Örnek: Yere düşen eşya dik durmasın, yatsın' : 'Örnek: Burası fazla parlak, daha mat olsun'; a.setAttribute('aria-label', soru.textContent); };
+    yazilar();
     return h('form.isaret-yaz', { onsubmit: (e) => { e.preventDefault(); if (a.value.trim()) kaydet(a.value, d); else a.focus(); } },
-      h('label', 'Burada ne değişsin?', yer && h('span.soluk', ` ${yer}`)), a, h('div.kutu-alt', dugme('Vazgeç', () => { bekleyen = null; tazele(); }), d));
+      h('div.isaret-soru', soru, yer && h('span.soluk', ` ${yer}`)), a,
+      h('div.isaret-turler', { role: 'radiogroup', 'aria-label': 'İşaretin türü' }, secenek(false, 'kalem', 'Düzeltilsin', 'Claude burayı düzeltir.'), secenek(true, 'ders', 'Ders olsun', 'Burası kalır. Hiçbir projede tekrarlanmaz.')), h('div.kutu-alt', dugme('Vazgeç', () => { bekleyen = null; tazele(); }), d));
   }
 
   function tazele() {

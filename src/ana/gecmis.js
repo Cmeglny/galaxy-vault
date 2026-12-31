@@ -104,6 +104,18 @@ export class Gecmis {
       .sort((a, b) => (b.t2 ?? b.t) - (a.t2 ?? a.t)).slice(0, sinir);
   }
 
+  /** Hangi dosyaya kimin yazı yazdığı: { anahtar(yol): ['sen', 'dis'] }. Taşıma, geri alma ve programın kendi düzeltmeleri sayılmaz. */
+  kimler() {
+    const m = new Map();
+    for (const k of this.kayitlar.values()) {
+      const a = anahtar(k.yol);
+      if (k.islem === 'tasindi') { const e = anahtar(k.eski), s = m.get(e); if (s) { m.delete(e); m.set(a, new Set([...(m.get(a) ?? []), ...s])); } continue; }
+      if (k.not || !['olustu', 'degisti'].includes(k.islem)) continue;
+      if (!m.has(a)) m.set(a, new Set()); m.get(a).add(k.kim);
+    }
+    return Object.fromEntries([...m].map(([a, s]) => [a, [...s]]));
+  }
+
   /** Dosyanın adı değişmişse eski adındaki geçmişi de izler. */
   #dosyaninki(yol) {
     const hepsi = [...this.kayitlar.values()].reverse();

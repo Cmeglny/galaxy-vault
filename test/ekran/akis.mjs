@@ -157,6 +157,16 @@ const GRUPLAR = {
       const eskiPano = await p.app.evaluate(({ clipboard }) => clipboard.readText()); await p.s.getByRole('button', { name: 'Claude için kopyala' }).click(); await bildirimVar('Kopyalandı'); const pano = await p.app.evaluate(({ clipboard }) => clipboard.readText()); await p.app.evaluate(({ clipboard }, m) => clipboard.writeText(m), eskiPano); assert.ok(pano.includes(y) && pano.includes('CLAUDE.md'), pano);
       fs.writeFileSync(y, w.oku(`İşaretler/${ad}`).replace('durum: açık', 'durum: yapıldı')); await p.s.locator('.isaret.bekliyor').getByRole('button', { name: 'Oldu', exact: true }).click(); await olana(() => /durum: onaylandı/.test(w.oku(`İşaretler/${ad}`)), 'onaylandı');
     });
+    await adim('"Ders olsun" seçilince ders kaydedilir ve ortak ders dosyasına girer; işaret sonradan ders yapılır, dersten çıkarılır', async () => {
+      const ortak = () => fs.readFileSync(path.join(w.kok, 'Veri/dersler.md'), 'utf8'); assert.match(ortak(), /Henüz ders yok/);
+      await p.git({ g: 'dosya', yol: w.yol('m/afis.png') }); await p.hazir(); await bekle(200); const once = new Set(isaretler()), k = await p.s.locator('.sahne').boundingBox(); await p.s.mouse.click(k.x + k.width * 0.5, k.y + k.height * 0.6);
+      await p.s.locator('.isaret-yaz textarea').fill('Ayak havada kalmış'); await p.s.locator('.isaret-tur', { hasText: 'Ders olsun' }).click(); assert.match(await p.s.locator('.isaret-yaz').innerText(), /Neyi bir daha yapmasın\?[\s\S]*Dersi kaydet/); assert.equal(await p.s.locator('.isaret-yaz textarea').inputValue(), 'Ayak havada kalmış');
+      const acikti = Number(await p.s.locator('[data-g="isaretler"] .sayi').innerText()); await p.s.keyboard.press('Enter'); let ad; await olana(() => (ad = isaretler().find((d) => !once.has(d))) && /durum: ders/.test(w.oku(`İşaretler/${ad}`)), 'ders yazıldı');
+      await olana(() => /\(resim\) "Ayak havada kalmış" \(kuralı yazılmamış\)/.test(ortak()), 'ortak dosyada'); await bekle(300); assert.equal(Number(await p.s.locator('[data-g="isaretler"] .sayi').innerText()), acikti, 'ders açık iş sayılmaz');
+      fs.writeFileSync(w.yol(`İşaretler/${ad}`), w.oku(`İşaretler/${ad}`).replace('durum: ders', 'durum: ders\nkural: Yere basan her şey yüzeye değsin.')); await olana(() => ortak().includes('Yere basan her şey yüzeye değsin. Kullanıcının sözü: "Ayak havada kalmış"'), 'kural geçti');
+      await p.git({ g: 'isaretler' }); await p.s.locator('.dersler .ders-kural', { hasText: 'yüzeye değsin' }).waitFor(); await p.s.locator('.isaret.acik').first().getByRole('button', { name: 'Ders yap' }).click(); await olana(async () => (await p.s.locator('.dersler .isaret').count()) === 2 && ortak().split('Ayrıntı:').length === 3, 'ikinci ders');
+      await p.s.locator('.dersler .isaret', { hasText: 'Ayak havada' }).getByRole('button', { name: 'Dersten çıkar' }).click(); await olana(() => /durum: onaylandı/.test(w.oku(`İşaretler/${ad}`)) && !ortak().includes('Ayak havada'), 'çıkarıldı');
+    });
     await adim('notta hepsi açılır, olmayan dosya söylenir, model döndürülür', async () => {
       await ac2('hepsi.md'); await p.s.locator('.gomu-model img').waitFor(); await p.s.locator('.gomu-model').click(); await p.s.locator('.gomu-canli canvas').waitFor(); await bekle(300); await p.cek('notta-hepsi');
       await p.s.evaluate(() => { document.querySelector('.not-kaydir').scrollTop = 1e5; }); await p.s.locator('.gomu-yok', { hasText: 'yok.png' }).waitFor();
@@ -237,6 +247,15 @@ const GRUPLAR = {
       await p.s.getByLabel('Hareketli gökyüzü').check(); await bekle(2600); const saat = () => p.s.evaluate(() => [window.__kasa.uzay.t, document.hasFocus()]); const [a, odak] = await saat(); await bekle(600); const [b] = await saat(); if (!odak) assert.equal(a, b, 'pencere önde değilken hâlâ çiziyor');
     });
     await adim('harita çizilir ve hafızayı gösterir', async () => { await p.git({ g: 'harita' }); await p.s.getByLabel('Hafızayı da göster').check(); await bekle(500); await p.cek('harita-hafizali'); });
+    await adim('haritanın altındaki yazılar süzer: tür, senin yazdıkların, ikisi birden; dönünce kalır, hepsi geri gelir', async () => {
+      w.koy('Süz A.md', 'dışarıdan geldi'); w.koy('Süz B.md', 'dışarıdan geldi'); await bekle(500); await ac2('Süz B.md'); await editor().click(); await p.s.keyboard.press('Control+End'); await p.s.keyboard.type(' ben de yazdım'); await olana(() => /ben de yazdım/.test(w.oku('Süz B.md')), 'yazıldı');
+      await p.git({ g: 'harita' }); const dg = (ad) => p.s.locator('.gosterge button', { hasText: ad }), l = () => p.s.locator('.suz-liste li').allInnerTexts();
+      assert.equal(await p.s.locator('.suz-liste').isVisible(), false); await dg('Senin yazdıkların').waitFor(); await dg('Senin yazdıkların').click(); assert.equal(await dg('Senin yazdıkların').getAttribute('aria-pressed'), 'true'); let s = await l(); assert.ok(s.includes('Süz B') && !s.includes('Süz A'), s.join()); assert.equal(await dg('Senin yazdıkların').locator('.soluk').innerText(), String(s.length));
+      await dg('Karar').click(); s = await l(); assert.ok(s.length > 0 && !s.includes('Süz B'), `senin kararların: ${s.join()}`); await dg('Senin yazdıkların').click(); await dg('Karar').click(); assert.equal(await p.s.locator('.suz-liste').isVisible(), false);
+      await dg('Claude\'un yazdıkları').click(); s = await l(); assert.ok(s.includes('Süz A'), s.join()); await p.cek('harita-suz'); await p.s.locator('.suz-liste button', { hasText: 'Süz A' }).click(); await p.hazir(); assert.equal(await p.s.locator('.not-ad').inputValue(), 'Süz A');
+      await p.git({ g: 'harita' }); await p.s.locator('.suz-liste button', { hasText: 'Süz A' }).waitFor(); await dg('Hepsini göster').click(); assert.equal(await p.s.locator('.suz-liste').isVisible(), false); assert.equal(await p.s.locator('.gosterge [aria-pressed="true"]').count(), 0);
+      const kutu = await dg('Not').first().boundingBox(); assert.ok(kutu.height >= 30, 'tıklanacak kadar büyük');
+    });
   },
 
   async canli() {

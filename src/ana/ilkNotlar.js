@@ -21,8 +21,13 @@ const BASLA = `Galaxy Vault, notlarını bu bilgisayarda düz dosyalar olarak tu
 ## İşaretlemek
 
 - Bir modeli, resmi ya da videoyu aç, sorunlu yere tıkla, ne istediğini yaz.
+- **Düzeltilsin** dersen Claude orayı düzeltir. **Ders olsun** dersen orası kalır, ama aynı hata hiçbir projede tekrarlanmaz: Claude dersleri her yeni sohbetin başında görür.
 - İşaretler ekranındaki **Claude için kopyala** düğmesine bas, Claude'a yapıştır. Claude tam olarak nereye tıkladığını görür.
 - Claude işi bitirince işaret "onayını bekliyor" bölümüne geçer. **Oldu** ya da **Olmadı** de.
+
+## Haritayı süzmek
+
+- Haritanın altındaki yazılara tıkla: yalnızca kararlar, yalnızca senin yazdıkların, yalnızca Claude'un yazdıkları. Birkaçını birden seçebilirsin.
 
 ## Karar vermek
 
@@ -67,6 +72,13 @@ Kullanıcının bir model, resim, ses ya da video üzerinde gösterdiği yerler.
 - \`yer.tip: resim\`: \`x\` ve \`y\` sol üstten 0-1 arası oran.
 - \`yer.tip: video\`: \`saniye\`, \`x\`, \`y\`. \`yer.tip: ses\`: \`saniye\`.
 - \`goruntu\`: kullanıcının tıkladığı andaki ekranı, \`İşaretler/görüntüler/\` içinde. Mutlaka aç ve bak.
+
+\`durum: ders\` olan işaret düzeltme isteği değildir: kullanıcı "burası kalsın ama bir daha hiçbir projede yapma" demiştir.
+
+- Dersin alındığı eski işi düzeltme. Yaptığın iş bir derse benziyorsa notunu ve görüntüsünü aç, ona uy.
+- \`kural\` satırı yoksa ön bilgiye ekle: hatayı her projeye uyan tek cümleyle anlat (\`kural: Yere düşen eşya dik durmasın, yatsın.\`). \`durum\` satırına dokunma.
+- Derslerin listesini program \`Veri/dersler.md\` dosyasında tutar, onu elle değiştirme.
+- Kullanıcı sohbette "bunu ders yap" derse ilgili işaretin \`durum\` satırını \`ders\` yap ve \`kural\` yaz.
 
 İşi bitirince yalnızca \`durum\` satırını \`yapıldı\` yap ve notun sonuna \`## Yanıt\` başlığıyla ne yaptığını bir iki cümleyle yaz. \`onaylandı\` yazma, onu kullanıcı verir. "Olmadı" başlığı varsa önceki deneme yetmemiştir, önce onu oku.
 

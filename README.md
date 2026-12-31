@@ -22,7 +22,7 @@ Windows için. Notların kendi bilgisayarında, düz Markdown dosyaları olarak 
 |---|---|
 | [Notlar](#notlar) | Yazarsın, kendiliğinden kaydedilir. İçinde resim, ses, video ve 3D model açılır. |
 | [Harita](#harita) | Notların arasındaki bağları yıldız haritası olarak gösterir. Bağları program kendisi kurar. |
-| [İşaretler](#isaretler) | Modelde, resimde, videoda ya da seste bir yere tıklayıp "burası değişsin" dersin. |
+| [İşaretler](#isaretler) | Modelde, resimde, videoda ya da seste bir yere tıklayıp "burası değişsin" ya da "bu ders olsun" dersin. |
 | [Kararlar](#kararlar) | Neye neden karar verdiğini ve neleri reddettiğini saklar. |
 | [Hafıza](#hafıza) | Claude'un projelerin hakkında ne hatırladığını gösterir, yanlışsa düzeltirsin. |
 | [Geçmiş](#geçmiş) | Her değişikliği kimin yaptığını gösterir, tek tıkla geri alır. |
@@ -48,6 +48,10 @@ Her yıldız bir not, her çizgi bir bağ. **Notları senin bağlaman gerekmez.*
 1. Bir notta başka bir notun adı geçince. "Kamp listesine" gibi ekli hallerini de tanır.
 2. İki not aynı konudan söz edince.
 
+Alttaki yazılara tıklayınca harita süzülür: yalnızca kararlar, yalnızca senin yazdıkların, yalnızca Claude'un yazdıkları. Birkaçını birden seçebilirsin. Uyan notlar sağda liste olarak da çıkar.
+
+<img src="docs/suzgec.webp" width="900" alt="Senin yazdıkların süzgeci açık: yalnızca o notlar parlıyor, sağda listeleri duruyor">
+
 Kendiliğinden kurulan bağlar noktalı çizgidir. Yanlış olanı notun sağındaki listeden kaldırırsın. İstersen `[[` yazıp kendin de bağlayabilirsin.
 
 <a id="isaretler"></a>
@@ -62,7 +66,15 @@ Bir şeyi tarif etmek yerine gösterirsin. Sorunlu yere tıkla, ne istediğini y
 
 **Claude için kopyala** düğmesi işaretleri Claude'a verebileceğin hâle getirir. Claude işi bitirince işaret onayını bekler: **Oldu** ya da **Olmadı** dersin.
 
-Video ve seste önce istediğin ana gelir, sonra işaretlersin:
+### Ders olsun
+
+Her hata düzeltilsin istemezsin. **Ders olsun** dersen orası olduğu gibi kalır, ama aynı hata bir daha yapılmaz. Dersler tek bir projeye değil hepsine geçerlidir: program onları `Veri\dersler.md` dosyasında toplar, Claude Code da o dosyayı her yeni sohbetin başında görür ([nasıl tanıtılır](#claudea-tanıtmak)).
+
+<img src="docs/ders.webp" width="900" alt="İşaret koyarken Düzeltilsin ve Ders olsun seçenekleri, Ders olsun seçili">
+
+### Videoda ve seste
+
+Önce istediğin ana gelir, sonra işaretlersin:
 
 <img src="docs/video.webp" width="900" alt="Bir videonun üçüncü saniyesinde durmuş işaretleme ekranı">
 
@@ -152,12 +164,17 @@ Program bir üst klasörde, `GalaxyVault\Uygulama\GalaxyVault.exe` olarak oluşu
 
 ### Claude'a tanıtmak
 
-Program ilk açılışta `Notlar\CLAUDE.md` dosyasını yazar. İçinde Claude'un notları nasıl okuyup yazacağı anlatılır. Claude Code'un bu klasörü her projede bilmesi için `~\.claude\CLAUDE.md` dosyana kendi yolunla şunu ekle:
+Program ilk açılışta `Notlar\CLAUDE.md` dosyasını yazar. İçinde Claude'un notları nasıl okuyup yazacağı anlatılır. Claude Code'un bu klasörü ve derslerini her projede bilmesi için `~\.claude\CLAUDE.md` dosyana kendi yolunla şunu ekle:
 
 ```markdown
 Notlarım `D:\GalaxyVault\Notlar` klasöründe, Galaxy Vault programında. Yazmadan önce oradaki CLAUDE.md dosyasını oku.
 "Notlara bak" dersem `Gelen` klasöründeki bekleyen ham notları düzenli notlara çevir.
+Aşağıdaki dersler her projede geçerli, işe başlamadan önce onlara bak.
+
+@D:/GalaxyVault/Veri/dersler.md
 ```
+
+Son satırda yolu `/` ile yaz ve tırnak içine alma. Claude Code `@` ile başlayan dosyayı her sohbetin başında kendisi okur.
 
 Claude kullanmadan da normal bir not programı olarak çalışır.
 

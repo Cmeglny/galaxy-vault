@@ -1,6 +1,6 @@
 // Not haritası: noktalar notlar, çizgiler bağlantılar.
-import { cozucu, dinle, durum, turu, yay } from './durum.js';
-import { geciktir, h } from './yardim.js';
+import { cagir, cozucu, dinle, durum, turu, yay } from './durum.js';
+import { geciktir, h, hataBildir, simge } from './yardim.js';
 import { Cizge } from './cizge.js';
 import { astronot } from './hareket.js';
 import { kullanilan } from './canliGosterge.js';
@@ -48,23 +48,51 @@ export function cizgeVerisi({ hafizali = false, merkez } = {}) {
 
 export const dugumeGit = (d) => (d.yol ? yay('git', { g: d.tur === 'medya' ? 'dosya' : d.tur === 'hafiza' ? 'hafiza' : 'not', yol: d.yol }) : yay('olustur', d.ad));
 
+/** Haritanın altındaki süzgeçler. Nottan haritaya dönünce kaldığı gibi durur, program kapanınca sıfırlanır. */
+const suzgec = { turler: new Set(), kim: new Set(), oto: false };
+const KIMLER = [['sen', 'Senin yazdıkların', 'Senin yazdığın ya da içini değiştirdiğin notlar'], ['dis', 'Claude\'un yazdıkları', 'Claude\'un ya da başka bir programın yazdığı notlar']];
+
 export function haritaGorunumu(kap, { isikli } = {}) {
-  let hafizali = false;
-  const alan = h('div.harita'), gosterge = h('div.gosterge');
+  let hafizali = false, kimler = {}, veri = { dugumler: [], cizgiler: [] }, bitti = false;
+  const alan = h('div.harita'), gosterge = h('div.gosterge', { role: 'group', 'aria-label': 'Haritayı süz' }), liste = h('aside.suz-liste', { hidden: true, 'aria-label': 'Süzülen notlar' });
   const ara = h('input', { type: 'search', placeholder: 'Haritada bul', 'aria-label': 'Haritada bul', oninput: (e) => { const s = sadelestir(e.target.value.trim()); cizge.ara(s ? (d) => sadelestir(d.ad).includes(s) : null); } });
   const kutu = h('label.secim', h('input', { type: 'checkbox', onchange: (e) => { hafizali = e.target.checked; cizge.b.elle = false; kur(); } }), 'Hafızayı da göster');
   const bos = h('div.harita-bos', { hidden: true }, astronot('teleskop'), h('p', h('strong', 'Henüz bağ yok. '), 'Notların birbirinden söz ettikçe aralarındaki çizgiler kendiliğinden çekilir.'));
   kap.append(h('header.gorunum-bas', h('h1', 'Harita'), h('span.bosluk'), kutu, ara), alan);
   const cizge = new Cizge(alan, { sec: dugumeGit, renk: turRengi });
-  alan.append(gosterge, bos);
-  function kur() {
-    const { dugumler, cizgiler } = cizgeVerisi({ hafizali });
-    bos.hidden = cizgiler.length > 0;
-    const varOlan = new Set(dugumler.map((d) => d.tur));
-    gosterge.replaceChildren(...TURLER.filter(([t]) => varOlan.has(t)).map(([t, ad]) => h('span', h('i', { class: `nokta n-${t}` }), ad)), ...(cizgiler.some((c) => c[2]) ? [h('span', h('i.kesik'), 'Kendiliğinden bağ')] : []));
-    cizge.veri(dugumler, cizgiler, undefined, isikli && anahtar(isikli)); cizge.kullan(kullanilan);
+  alan.append(gosterge, bos, liste);
+  const boy = new ResizeObserver(() => { alan.style.setProperty('--gosterge', `${gosterge.offsetHeight}px`); cizge.altPay = gosterge.offsetHeight + 14; if (!cizge.b.elle) cizge.sigdir(cizge.b.kuruldu); }); boy.observe(gosterge);
+
+  const yazdi = (d, kim) => !!kimler[d.id]?.includes(kim);
+  /** Süzgeç düğmelerini, sağdaki listeyi ve haritayı seçime göre yeniler. */
+  function suz(yeniden = false) {
+    const { dugumler, cizgiler } = veri, say = (f) => dugumler.filter(f).length, otolu = new Set(cizgiler.filter((c) => c[2]).flatMap((c) => c.slice(0, 2)));
+    const turler = TURLER.map(([t, ad]) => ({ kume: suzgec.turler, deger: t, ad, n: say((d) => d.tur === t), isaret: h('i', { class: `nokta n-${t}` }) }));
+    const yazan = KIMLER.map(([k, ad, baslik]) => ({ kume: suzgec.kim, deger: k, ad, baslik, n: say((d) => yazdi(d, k)), isaret: h('i', { class: `yazan y-${k}` }, simge('kalem')) }));
+    const varOlan = [...turler, ...yazan].filter((s) => s.n), secili = varOlan.filter((s) => s.kume.has(s.deger)), oto = suzgec.oto && otolu.size > 0;
+    const T = secili.filter((s) => s.kume === suzgec.turler).map((s) => s.deger), K = secili.filter((s) => s.kume === suzgec.kim).map((s) => s.deger), etkin = secili.length > 0 || oto;
+    const uyar = (d) => (!T.length || T.includes(d.tur)) && (!K.length || K.some((k) => yazdi(d, k))) && (!oto || otolu.has(d.id));
+    const dugmesi = (acik, isaret, ad, n, baslik, degistir) => h('button', { type: 'button', 'aria-pressed': String(acik), title: baslik ?? `Yalnızca bunları göster: ${ad}`, onclick: () => { degistir(); suz(true); } }, isaret, ad, n > 0 && h('span.soluk', String(n)));
+    const odakli = [...gosterge.children].indexOf(document.activeElement);
+    gosterge.replaceChildren(...varOlan.map((s) => dugmesi(s.kume.has(s.deger), s.isaret, s.ad, s.n, s.baslik, () => { if (!s.kume.delete(s.deger)) s.kume.add(s.deger); })),
+      ...(otolu.size ? [dugmesi(oto, h('i.kesik'), 'Kendiliğinden bağ', 0, 'Yalnızca programın kendi kurduğu bağları göster', () => { suzgec.oto = !oto; })] : []),
+      ...(etkin ? [h('button.temizle', { type: 'button', onclick: () => { suzgec.turler.clear(); suzgec.kim.clear(); suzgec.oto = false; suz(true); } }, simge('carpi'), 'Hepsini göster')] : []));
+    gosterge.children[Math.min(odakli, gosterge.children.length - 1)]?.focus();
+    const l = etkin ? dugumler.filter(uyar).sort((a, b) => (cozucu.al(b.yol)?.degisti ?? 0) - (cozucu.al(a.yol)?.degisti ?? 0) || a.ad.localeCompare(b.ad, 'tr')) : [];
+    liste.hidden = !etkin;
+    if (etkin) liste.replaceChildren(h('h2', [...secili.map((s) => s.ad), oto && 'Kendiliğinden bağ'].filter(Boolean).join(', '), h('span.soluk', ` ${l.length}`)), l.length
+      ? h('ul', l.slice(0, 300).map((d) => h('li', h('button', { type: 'button', title: d.ad, onclick: () => dugumeGit(d), onpointerenter: () => cizge.goster(d.id), onpointerleave: () => cizge.goster(null) }, h('i', { class: `nokta n-${d.tur}` }), h('span', d.ad)))))
+      : h('p.soluk', 'İkisine birden uyan not yok.'));
+    const kume = new Set(l.map((d) => d.id));
+    cizge.suz(etkin ? (d) => kume.has(d.id) : null, { yalnizOto: oto, sagPay: etkin && alan.clientWidth > 760 ? 290 : 0, yeniden });
   }
-  kur();
-  const tazele = geciktir(kur, 400), birak = [dinle('degisti', tazele), dinle('oto', tazele), dinle('canli', (o) => cizge.kullan(kullanilan, o))];
-  return { yokEt: () => { birak.forEach((f) => f()); tazele.iptal(); cizge.yokEt(); } };
+  function kur() {
+    veri = cizgeVerisi({ hafizali });
+    bos.hidden = veri.cizgiler.length > 0;
+    cizge.veri(veri.dugumler, veri.cizgiler, undefined, isikli && anahtar(isikli)); cizge.kullan(kullanilan); suz();
+  }
+  const kimTazele = geciktir(() => cagir('kimler').then((k) => { if (!bitti) { kimler = k; suz(); } }, hataBildir), 300);
+  kur(); cagir('kimler').then((k) => { if (!bitti) { kimler = k; suz(); } }, hataBildir);
+  const tazele = geciktir(kur, 400), birak = [dinle('degisti', tazele), dinle('oto', tazele), dinle('gecmis', kimTazele), dinle('canli', (o) => cizge.kullan(kullanilan, o))];
+  return { yokEt: () => { bitti = true; birak.forEach((f) => f()); tazele.iptal(); kimTazele.iptal(); boy.disconnect(); cizge.yokEt(); } };
 }

@@ -1,9 +1,10 @@
-## 3.1.1
+## 3.2.0
 
-- Not içinde arama (`Ctrl+F`) baştan yapıldı: yazdığın artık net okunuyor, bulunan yerler parlıyor, kaçıncısında olduğun görünüyor, bulamayınca söylüyor.
-- `Ctrl+H` ile bul ve değiştir. "Hepsini değiştir" tek tıkla geri alınır.
-- Aramada Türkçe büyük harfler: "istek" yazınca "İstek" de bulunur.
-- Sol liste kaydırılınca gezegen artık logonun üstüne binmiyor.
+- **Ders olsun:** işaret koyarken artık iki seçenek var. "Düzeltilsin" orayı düzelttirir. "Ders olsun" orayı bırakır, ama aynı hata hiçbir projede tekrarlanmaz: Claude dersleri her yeni sohbetin başında görür. Eski işaretler de tek tıkla ders olur.
+- **Haritayı süz:** haritanın altındaki yazılar tıklanıyor. Yalnızca kararları, senin yazdıklarını ya da Claude'un yazdıklarını görebilirsin, birkaçını birden de seçebilirsin.
+- Süzülen notlar sağda liste olarak çıkıyor, tıklayınca açılıyor.
+
+Derslerin her projede çalışması için bir kez [Claude'a tanıtmak](https://github.com/Cmeglny/galaxy-vault#claudea-tanıtmak) gerekiyor.
 
 ## Kurulum
 

@@ -38,8 +38,9 @@ import harf from 'lucide-static/icons/case-sensitive.svg';
 import kelime from 'lucide-static/icons/whole-word.svg';
 import kalip from 'lucide-static/icons/regex.svg';
 import degistir from 'lucide-static/icons/replace.svg';
+import ders from 'lucide-static/icons/graduation-cap.svg';
 
-const SIMGELER = { notlar, isaret, karar, hafiza, gecmis, harita, ara, arti, klasorEkle, klasor, not, model, resim, ses, video, geri, ileri, ayarlar, ok, cop, kalem, kopya, tamam, carpi, geriAl, panel, oynat, durdur, don, uyari, izgara, uc, donus, birak, yukari, asagi, harf, kelime, kalip, degistir };
+const SIMGELER = { notlar, isaret, karar, hafiza, gecmis, harita, ara, arti, klasorEkle, klasor, not, model, resim, ses, video, geri, ileri, ayarlar, ok, cop, kalem, kopya, tamam, carpi, geriAl, panel, oynat, durdur, don, uyari, izgara, uc, donus, birak, yukari, asagi, harf, kelime, kalip, degistir, ders };
 
 export function simge(ad) {
   const k = document.createElement('span');

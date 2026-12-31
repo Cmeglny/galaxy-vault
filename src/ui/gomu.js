@@ -17,7 +17,7 @@ export function gomuOlustur(hedef, { kaynak, ek, olctur, duzenle }) {
     return sonuc;
   }
   const sahne = h('div.gomu-sahne');
-  const acik = k.tur === 'not' ? 0 : dosyaninIsaretleri(k.yol).filter((i) => evre(i) !== 'bitti').length;
+  const acik = k.tur === 'not' ? 0 : dosyaninIsaretleri(k.yol).filter((i) => !['bitti', 'ders'].includes(evre(i))).length;
   const alt = h('div.gomu-alt', simge(k.tur), h('button.gomu-ad', { type: 'button', onclick: git, title: k.yol }, k.ad), acik > 0 && h('span.sayi-isaret', `${acik} açık işaret`),
     h('span.bosluk'), kalem, k.tur !== 'not' && dugme('İşaretle', git, { ikon: 'isaret', sinif: 'kucuk' }));
   dom.append(sahne, alt);

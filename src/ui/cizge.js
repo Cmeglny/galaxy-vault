@@ -38,7 +38,7 @@ export class Cizge {
     this.s = secenek; this.kap = kap;
     this.t = h('canvas', { tabindex: secenek.kucuk ? -1 : 0, 'aria-label': 'Not haritası' }); this.c = this.t.getContext('2d');
     kap.append(this.t);
-    this.d = []; this.l = []; this.eski = new Map(); this.aranan = null; this.uzeri = null;
+    this.d = []; this.l = []; this.eski = new Map(); this.aranan = null; this.suzgec = null; this.uzeri = null; this.sagPay = 0; this.altPay = 0; // sağdaki listenin ve alttaki düğmelerin yeri: yıldızlar oraya girmez
     this.b = { x: 0, y: 0, o: 1, hx: 0, hy: 0, ho: 1, elle: false };
     this.olcek = h('i', { hidden: true }); kap.append(this.olcek);
     this.gozlem = new ResizeObserver(() => { if (!this.b.elle) this.sigdir(true); this.uyan(); }); this.gozlem.observe(this.t);
@@ -89,14 +89,21 @@ export class Cizge {
   sigdir(yumusak) {
     const W = this.t.clientWidth, H = this.t.clientHeight;
     if (!this.d.length || !W) return;
-    const xs = this.d.map((d) => d.tx), ys = this.d.map((d) => d.ty), a = Math.min(...xs), b = Math.max(...xs), u = Math.min(...ys), v = Math.max(...ys), k = this.s.kucuk ? 46 : 110;
-    const o = Math.min(this.s.kucuk ? 2.1 : 1.9, (W - k * 2) / Math.max(1, b - a), (H - k * (this.s.kucuk ? 1.5 : 1.6)) / Math.max(1, v - u));
-    Object.assign(this.b, { ho: o, hx: W / 2 - ((a + b) / 2) * o, hy: H / 2 - ((u + v) / 2) * o - (this.s.kucuk ? 5 : 8) });
+    const secili = this.suzgec ? this.d.filter(this.suzgec) : [], g = secili.length ? secili : this.d, G = W - this.sagPay, Y = H - this.altPay;
+    const xs = g.map((d) => d.tx), ys = g.map((d) => d.ty), a = Math.min(...xs), b = Math.max(...xs), u = Math.min(...ys), v = Math.max(...ys), k = this.s.kucuk ? 46 : 110;
+    const o = Math.min(this.s.kucuk ? 2.1 : 1.9, (G - k * 2) / Math.max(1, b - a), (Y - k * (this.s.kucuk || this.altPay ? 1.5 : 1.6)) / Math.max(1, v - u));
+    Object.assign(this.b, { ho: o, hx: G / 2 - ((a + b) / 2) * o, hy: Y / 2 - ((u + v) / 2) * o - (this.s.kucuk ? 5 : 8) });
     if (!yumusak || SAKIN.matches) Object.assign(this.b, { o: this.b.ho, x: this.b.hx, y: this.b.hy });
     this.uyan();
   }
 
   ara(f) { this.aranan = f; this.uyan(); }
+
+  /** Yalnızca f(dugum) doğru olanlar parlak ve tıklanır kalır, görünüm onlara yaklaşır. yalnizOto: elle kurulan bağlar da söner. */
+  suz(f, { yalnizOto = false, sagPay = 0, yeniden = false } = {}) { this.suzgec = f; this.yalnizOto = yalnizOto; this.sagPay = sagPay; if (yeniden) { this.uzeri = null; this.b.elle = false; } if (!this.b.elle) this.sigdir(this.b.kuruldu); this.uyan(); }
+  /** Listede üzerine gelinen notu haritada gösterir. */
+  goster(id) { this.uzeri = this.eski.get(id) ?? null; this.uyan(); }
+  #gecer(d) { return (!this.aranan || this.aranan(d)) && (!this.suzgec || this.suzgec(d)); }
 
   /** Claude'un kullandığı notlar: üstlerinde halkalar yayılır, sonda son kullanılana uçar. */
   kullan(kullanilan, son) {
@@ -118,7 +125,7 @@ export class Cizge {
       if (t < d.dogum) { hareket = true; continue; }
       if (d !== this.tut?.d) { d.vx += ((d.tx - d.x) * 95 - d.vx * 15) * dt; d.vy += ((d.ty - d.y) * 95 - d.vy * 15) * dt; d.x += d.vx * dt; d.y += d.vy * dt; }
       const hr = d === this.uzeri ? 1.45 : 1; d.vr += ((hr - d.r) * 260 - d.vr * 20) * dt; d.r += d.vr * dt;
-      const hp = yakin ? (yakin.has(d) ? 1 : 0.16) : this.aranan ? (this.aranan(d) ? 1 : 0.14) : 1; d.p += (hp - d.p) * Math.min(1, dt * 13);
+      const hp = yakin ? (yakin.has(d) ? 1 : this.#gecer(d) ? 0.3 : 0.08) : this.#gecer(d) ? 1 : this.suzgec ? 0.08 : 0.14; d.p += (hp - d.p) * Math.min(1, dt * 13);
       if (Math.abs(d.vx) + Math.abs(d.vy) > 0.6 || Math.abs(d.vr) > 0.02 || Math.abs(hp - d.p) > 0.01) hareket = true;
     }
     for (const l of this.l) { const hg = this.uzeri && (l.a === this.uzeri || l.b === this.uzeri) ? 1 : 0; l.g += (hg - l.g) * Math.min(1, dt * 12); if (Math.abs(hg - l.g) > 0.01) hareket = true; }
@@ -147,7 +154,8 @@ export class Cizge {
     for (const l of this.l) {
       if (l.a.r < 0.05 || l.b.r < 0.05) continue;
       const g = Math.min(1, l.a.r, l.b.r), s = Math.min(l.a.p, l.b.p);
-      c.globalAlpha = (0.16 + 0.84 * s) * g; c.strokeStyle = this.#renk('--cizge-bag'); c.lineWidth = kucuk ? 1.1 : 1.3;
+      if (this.yalnizOto && !l.oto && l.g < 0.01) continue;
+      c.globalAlpha = ((this.suzgec ? 0.05 : 0.16) + 0.84 * s) * g; c.strokeStyle = this.#renk('--cizge-bag'); c.lineWidth = kucuk ? 1.1 : 1.3;
       if (l.oto) c.setLineDash([1.5, 6]);
       egri(c, l.a, l.b, g); c.stroke(); c.setLineDash([]);
       if (g > 0.98 && !SAKIN.matches) this.#yolcu(l, t, s);
@@ -180,7 +188,7 @@ export class Cizge {
     const boy = kucuk ? 12 : 13.5; c.font = `500 ${boy}px ${YAZI}`; c.textAlign = 'center'; c.textBaseline = 'top';
     const kutular = [];
     for (const d of [...this.d].sort((m, n) => (n === this.uzeri) - (m === this.uzeri) || (n.id === this.isikli) - (m.id === this.isikli) || n.k - m.k)) {
-      if (d.r < 0.6 || (d.p < 0.5 && (this.uzeri || this.aranan))) continue;
+      if (d.r < 0.6 || (d.p < 0.5 && (this.uzeri || this.aranan || this.suzgec))) continue;
       const u = kucuk ? 20 : 34, ad = d.ad.length > u ? d.ad.slice(0, u - 1) + '…' : d.ad, g = c.measureText(ad).width, x = kucuk ? Math.max(g / 2 + 4, Math.min(w - g / 2 - 4, d.ex)) : d.ex, k = d.ey + d.er + 9, q = [x - g / 2, k, x + g / 2, k + boy + 2];
       if (d !== this.uzeri && kutular.some((z) => z[0] < q[2] + 6 && z[2] > q[0] - 6 && z[1] < q[3] && z[3] > q[1])) continue; // üst üste binen adlar yazılmaz
       kutular.push(q); c.globalAlpha = Math.min(1, (d.r - 0.6) * 3) * d.p; c.shadowColor = this.#renk('--cizge-zemin'); c.shadowBlur = 7; c.lineWidth = 3.4; c.strokeStyle = this.#renk('--cizge-zemin'); c.lineJoin = 'round'; c.strokeText(ad, x, k); c.shadowBlur = 0;
@@ -199,7 +207,7 @@ export class Cizge {
 
   #bul(e) {
     const r = this.t.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let en = null, uz = Infinity;
-    for (const d of this.d) { const m = Math.hypot(d.ex - x, d.ey - y); if (m < uz && m < d.er + 10) { uz = m; en = d; } }
+    for (const d of this.d) { if (this.suzgec && !this.suzgec(d)) continue; const m = Math.hypot(d.ex - x, d.ey - y); if (m < uz && m < d.er + 10) { uz = m; en = d; } }
     return { d: en, x, y };
   }
 

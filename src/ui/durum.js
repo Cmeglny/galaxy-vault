@@ -63,5 +63,6 @@ export function evre(d) {
   const s = durumu(d);
   if (s === 'yapildi') return 'bekliyor';
   if (s === 'onaylandi') return 'bitti';
+  if (s === 'ders') return 'ders';
   return 'acik';
 }

@@ -52,11 +52,13 @@ try {
     await git({ g: 'dosya', yol: w.yol('Ekler/roket.glb') }, 200); await p.hazir(); await bekle(900);
     const t = await s.locator('.uc-tuval').boundingBox(); await s.mouse.click(t.x + t.width * 0.472, t.y + t.height * 0.446); await bekle(400);
     await s.locator('.isaret-yaz textarea').fill('Pencere daha büyük olsun, kenarı parlasın'); await bekle(300); await cek('isaretle');
-    await s.keyboard.press('Enter'); await s.waitForSelector('.isaret-liste .isaret');
+    await s.locator('.isaret-yaz textarea').press('Enter'); await s.waitForSelector('.isaret-liste .isaret');
     await git({ g: 'dosya', yol: w.yol('Ekler/afis.png') }, 200); await p.hazir(); await bekle(500);
     const r = await s.locator('.duzlem').boundingBox(); await s.mouse.click(r.x + r.width * 0.3, r.y + r.height * 0.945); await s.locator('.isaret-yaz textarea').fill('Bu satır okunmuyor, iki kat büyüt'); await s.keyboard.press('Enter'); await s.waitForSelector('.isaret-liste .isaret'); await bekle(500);
+    await s.mouse.click(r.x + r.width * 0.62, r.y + r.height * 0.6); await s.locator('.isaret-tur', { hasText: 'Ders olsun' }).click(); await s.locator('.isaret-yaz textarea').fill('Astronotun ayağı gezegene değmiyor, havada duruyor'); await bekle(500); await cek('ders'); await s.locator('.isaret-yaz textarea').press('Enter'); await s.waitForFunction(() => document.querySelectorAll('.isaret-liste .isaret').length === 2); await bekle(400);
+    const dn = fs.readdirSync(w.yol('İşaretler')).find((d) => /Astronot/.test(d)); fs.writeFileSync(w.yol(`İşaretler/${dn}`), w.oku(`İşaretler/${dn}`).replace('durum: ders', 'durum: ders\nkural: Bir yere basan ya da duran her şey yüzeye değsin, gölgesi de altında olsun.'));
     const i = fs.readdirSync(w.yol('İşaretler')).find((d) => d.startsWith('roket')); fs.writeFileSync(w.yol(`İşaretler/${i}`), w.oku(`İşaretler/${i}`).replace('durum: açık', 'durum: yapıldı') + '\n## Yanıt\n\nPencereyi bir buçuk katına çıkardım, çerçevesini parlak çelik yaptım.\n');
-    await bekle(800); await git({ g: 'isaretler' }, 1500); await cek('isaretler');
+    await bekle(800); await git({ g: 'isaretler' }, 6000); await cek('isaretler');
     await git({ g: 'dosya', yol: w.yol('Ekler/yorunge.mp4') }, 200); await p.hazir(); const z = await s.locator('.zc').boundingBox(); await s.mouse.click(z.x + z.width * 0.3, z.y + 20); await bekle(900); await cek('video');
     await not('Roket/Afiş fikirleri.md'); await s.locator('.birak-dugme').click(); await s.locator('.birak textarea').fill('cumartesi hava açık, roketi yaylada atalım\ntermos almayı unutma, afişteki alt yazı da küçük kalmış');
     await yapistir('.birak textarea', 'test/ornek/afis.png'); await s.locator('.birak-resimler img').waitFor(); await bekle(700); await cek('birak'); await s.keyboard.press('Escape');
@@ -74,7 +76,11 @@ try {
     await not('Roket/Fırlatma günü.md', 1200); await s.keyboard.press('Control+h'); await s.locator('.bul-girdi').first().fill('roket'); await s.locator('.bul-girdi').nth(1).fill('füze'); await s.locator('.bul-girdi').first().press('Enter'); await s.locator('.bul-girdi').nth(1).focus(); await bekle(900); await cek('bul'); await s.keyboard.press('Escape');
     await git({ g: 'ayarlar' }, 1800); await cek('ayarlar');
   } else {
+    for (const [k, n, d] of [['Roket siyaha boyansın', 'gece fotoğrafta kayboluyor', 'ret'], ['Fırlatma yaylada yapılsın', 'çevrede ev yok', 'kabul']]) await s.evaluate((x) => window.kasa.cagir('kararEkle', x), { karar: k, neden: n, durum: d, konu: 'roket' });
+    await s.evaluate((x) => window.kasa.cagir('isaretEkle', x), { dosya: w.yol('Ekler/afis.png'), metin: 'Astronotun ayağı havada', yer: { tip: 'resim', x: 0.6, y: 0.6 }, ders: true });
+    for (const [ad, ek] of [['Gezi/Kamp listesi.md', '- [ ] Yedek pil'], ['Gökyüzü/Satürn.md', 'Bu gece hava açık.'], ['Roket/Motor denemesi.md', 'Dördüncü deneme cumartesi.'], ['Kitaplık.md', 'İkinci cilt geldi.']]) { await not(ad, 200); await s.locator('.cm-content').click(); await s.keyboard.press('Control+End'); await s.keyboard.type(`\n${ek}`); await bekle(700); }
     await git({ g: 'harita' }, 3500); await cek(`harita-${galaksi}`);
+    if (galaksi === 'andromeda') { await s.locator('.gosterge button', { hasText: 'Senin yazdıkların' }).click(); await s.mouse.move(900, 40); await bekle(1500); await cek('suzgec'); await s.locator('.gosterge .temizle').click(); await bekle(1500); }
     if (galaksi === 'andromeda') {
       const kare = path.join(CIKTI, 'kareler'); fs.rmSync(kare, { recursive: true, force: true }); fs.mkdirSync(kare, { recursive: true });
       const cdp = await p.app.context().newCDPSession(s), liste = [];

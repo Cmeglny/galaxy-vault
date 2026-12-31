@@ -8,6 +8,7 @@ import { Gecmis } from './gecmis.js';
 import { Hafiza, hafizaProjeleri, Kayitlar } from './kayitlar.js';
 import { ilkNotlariYaz } from './ilkNotlar.js';
 import { Canli } from './canli.js';
+import { Dersler } from './dersler.js';
 import { anahtar, dosyaTuru, MODEL, SES, RESIM, VIDEO, uzanti } from '../ortak/metin.js';
 
 const TEST = !!process.env.KASA_TEST;
@@ -162,8 +163,10 @@ async function baslat() {
   await ilkNotlariYaz(NOTLAR);
   const gecmis = new Gecmis(path.join(VERI, 'gecmis'));
   const depo = new Depo(gecmis, { copeAt: (y) => (TEST ? fsp.rm(y, { recursive: true }) : shell.trashItem(y)) });
-  const kayitlar = new Kayitlar(depo, NOTLAR), hafiza = new Hafiza(depo);
+  const kayitlar = new Kayitlar(depo, NOTLAR), hafiza = new Hafiza(depo), dersler = new Dersler(depo, path.join(VERI, 'dersler.md'));
   depo.on('degisti', (d) => gonder('degisti', { ...d, kokler: depo.kokler }));
+  const dersleriYaz = () => dersler.tazele().catch((h) => gonder('hata', `Dersler yazılamadı: ${h.message}`));
+  depo.on('degisti', dersleriYaz);
   // Bağlı klasörler ve Claude'un kendi kural dosyası gösterilmez: yalnızca notlar ve hafıza.
   const canli = new Canli(HAFIZA, {
     notlar: () => [...depo.cozucu.dosyalar.values()].filter((d) => d.tur === 'not' && !(d.kokTur !== 'hafiza' && d.ad === 'CLAUDE')),
@@ -181,6 +184,7 @@ async function baslat() {
     return projeler;
   };
   const notlarHazir = depo.kokAc({ yol: NOTLAR, ad: 'Notlar', tur: 'kasa' });
+  notlarHazir.then(dersleriYaz, () => {});
 
   const yollar = {
     baslangic: async () => { await notlarHazir; return { ...depo.ozet(), ayar, hazir: hazirMi, notlar: NOTLAR, kasa: KOK, surum: app.getVersion() }; },
@@ -201,6 +205,7 @@ async function baslat() {
     yazarlar: (y) => depo.yazarlar(y),
     geriBaglantilar: (y) => depo.geriBaglantilar(y),
     gecmisListe: (s) => gecmis.liste(s),
+    kimler: () => gecmis.kimler(),
     gecmisIcerik: (id) => { const k = gecmis.al(id); return k && { ...k, onceMetin: gecmis.icerik(k.once), sonraMetin: gecmis.icerik(k.sonra) }; },
     geriAl: async (id) => { const r = await depo.geriAl(id); if (r.durum === 'yazildi' && depo.kokBul(r.yol)?.tur === 'hafiza') await hafiza.satiriGeriKoy(r.yol); return r; },
     haleDon: (id, hangi) => depo.haleDon(id, hangi),
